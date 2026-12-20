@@ -10,3 +10,49 @@
 .google-login-fallback{width:min(100%,280px);min-height:44px;padding:10px 16px;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;border:1px solid #dadce0;border-radius:6px;color:#3c4043;font:500 14px Arial,sans-serif;box-shadow:0 1px 2px #00000012}.google-login-fallback:active{background:#f7f8f8}.google-g-mark{font-weight:800;font-size:19px;color:#4285f4}
 
 .experiment-button{display:block;width:min(100%,280px);min-height:48px;margin:20px auto 8px;padding:13px 22px;border-radius:10px;background:#111;color:#fff;font-weight:800;font-size:15px;letter-spacing:.2px;transition:background .15s,transform .15s}.experiment-button:hover{background:#333;transform:translateY(-1px)}.experiment-button:active{transform:translateY(0)}
+
+/* Fluxo guiado de criação e tela de prévia */
+.creator-wizard{border:1px solid #e5e5e5;border-radius:13px;padding:17px;background:#fff}
+.wizard-progress{height:4px;background:#ededed;border-radius:10px;overflow:hidden;margin:12px 0}
+.wizard-progress span{display:block;height:100%;width:20%;background:#222;transition:width .2s}
+.wizard-count{font-size:9px;letter-spacing:1.5px;color:#777;font-weight:800;margin:13px 0 5px}
+.creator-wizard h3{font-size:18px;line-height:1.3;margin:5px 0 15px;color:#202020}
+#wizardAnswer input,#wizardAnswer textarea,#wizardAnswer select{width:100%;display:block;border:1px solid #cfcfcf;border-radius:9px;padding:12px;background:#fff;color:#202020;font-size:14px;outline-offset:2px}
+#wizardAnswer textarea{resize:vertical;min-height:115px}
+#wizardAnswer input::placeholder,#wizardAnswer textarea::placeholder{color:#888}
+#wizardAnswer .field-error{border-color:#777;background:#fff}
+.wizard-actions{display:flex;gap:9px;margin-top:14px;align-items:center}
+.wizard-actions .primary-button{width:auto;flex:1}
+.wizard-actions button:disabled{opacity:.35;cursor:not-allowed}
+.wizard-history{display:grid;gap:7px;margin-top:14px}
+.wizard-answer-row{padding:9px 10px;background:#f5f5f5;border-radius:8px}
+.wizard-answer-row span,.wizard-answer-row b{display:block}
+.wizard-answer-row span{font-size:9px;letter-spacing:1px;color:#777;text-transform:uppercase}
+.wizard-answer-row b{font-size:12px;color:#222;font-weight:600;overflow-wrap:anywhere;margin-top:2px}
+.studio-form>label,.studio-form>.two-fields,.studio-form>#runAgents,.studio-form>.tiny{display:none!important}
+.anime-production{background:#fff;border:1px solid #e5e5e5;border-radius:14px;padding:15px;margin:16px 0}
+.production-cover-wrap{display:flex;justify-content:center}
+.anime-logo-button{position:relative;display:block;width:100%;padding:0;border:0;border-radius:11px;overflow:hidden;background:#111;color:#fff;text-align:left}
+.anime-logo-button:disabled{cursor:default}
+.anime-logo-artwork svg{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.logo-open-hint{position:absolute;right:12px;bottom:11px;border:1px solid #ffffff88;background:#111c;border-radius:20px;padding:6px 10px;font-size:9px;letter-spacing:1px}
+.production-progress-area{display:flex;align-items:center;gap:13px;margin:17px 0 10px}
+.hollow-spinner{width:38px;height:38px;flex:none;position:relative;border:3px solid #d1d1d1;border-radius:50%;background:transparent}
+.hollow-spinner:after{content:"";position:absolute;inset:-3px;border:3px solid transparent;border-top-color:#555;border-right-color:#888;border-radius:50%;animation:dripSpin .9s linear infinite}
+.hollow-spinner span{position:absolute;inset:8px;border-radius:50%;background:#fff}
+@keyframes dripSpin{to{transform:rotate(360deg)}}
+.progress-copy strong,.progress-copy span{display:block}
+.progress-copy strong{font-size:21px;line-height:1.1;color:#202020}
+.progress-copy span{font-size:11px;color:#777;margin-top:3px}
+.production-progress-track{height:5px;background:#e8e8e8;border-radius:9px;overflow:hidden}
+.production-progress-track span{display:block;width:0;height:100%;background:#333;transition:width .2s}
+.production-activity{font-size:12px;color:#444;margin:11px 0 3px}
+.production-estimate{font-size:10px;line-height:1.5;color:#888;margin:4px 0}
+.video-ready-notice{padding:10px;background:#f0f0f0;border-radius:8px;font-size:11px;color:#333;margin-top:12px}
+.video-modal{position:fixed;inset:0;z-index:30;background:#000c;display:grid;place-items:center;padding:16px}
+.video-modal-card{position:relative;width:min(100%,900px);max-height:94vh;overflow:auto;background:#fff;border-radius:14px;padding:18px}
+.video-modal-close{position:absolute;right:14px;top:10px;background:transparent;color:#333;font-size:27px;z-index:1}
+.video-download{width:auto;margin:0 0 12px;padding:10px 18px}
+#finalAnimeVideo{display:block;width:100%;max-height:70vh;background:#111;border-radius:8px}
+.video-modal-card>.tiny{margin:10px 0 0;line-height:1.5}
+@media(max-width:620px){.creator-wizard{padding:14px}.wizard-actions .outline-button{padding:9px}.anime-production{padding:11px}.video-modal-card{padding:13px}}
