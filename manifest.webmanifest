@@ -1,0 +1,19 @@
+{
+  "name": "DripnAnimator",
+  "short_name": "DripnAnimator",
+  "description": "Editor de animação 2D quadro a quadro.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101015",
+  "theme_color": "#111116",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
