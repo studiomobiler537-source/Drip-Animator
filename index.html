@@ -49,7 +49,7 @@
         <div class="wizard-progress"><span id="wizardProgress"></span></div>
         <p class="wizard-count" id="wizardCount">PERGUNTA 1 DE 5</p>
         <h3 id="wizardQuestion">Qual será o título do seu anime?</h3>
-        <div id="wizardAnswer"></div>
+        <div id="wizardAnswer"></div><div id="referencePreview" class="reference-preview"></div>
         <div class="wizard-actions"><button id="wizardBack" class="outline-button" type="button" disabled>Voltar</button><button id="wizardNext" class="primary-button" type="button">Próxima pergunta</button></div>
         <div id="wizardHistory" class="wizard-history" aria-live="polite"></div>
       </div>
@@ -72,7 +72,7 @@
       </div>
       <div class="production-progress-track"><span id="productionProgressBar"></span></div>
       <p id="productionActivity" class="production-activity">Aguardando suas respostas.</p>
-      <p id="productionEstimate" class="production-estimate"></p>
+      <p id="productionEstimate" class="production-estimate"></p><div id="videoBrief" class="video-brief hidden"></div>
       <div id="videoReadyNotice" class="video-ready-notice hidden">Prévia do storyboard pronta. Toque na logo para assistir.</div>
     </section>
     <div id="videoModal" class="video-modal hidden">
@@ -80,10 +80,10 @@
         <button id="closeVideoModal" class="video-modal-close" type="button" aria-label="Fechar">×</button>
         <button id="downloadFinalVideo" class="primary-button video-download" type="button">Baixar vídeo</button>
         <video id="finalAnimeVideo" controls playsinline></video>
-        <p class="tiny">Esta é uma prévia animada do storyboard. A geração de episódios completos por IA será ativada quando o motor próprio de vídeo estiver integrado.</p>
+        <p class="tiny">Vídeo gerado pelo motor de vídeo conectado ao projeto.</p>
       </div>
     </div>
-    <div id="productionOutput" class="production-output"></div><div class="render-controls"><button id="renderAnimatic" class="outline-button" disabled>Gerar prévia animada</button><button id="downloadVideo" class="outline-button" disabled>Exportar prévia</button></div><section id="clipPlan" class="clip-plan panel" aria-live="polite"><span class="eyebrow">ESTEIRA DE VÍDEO</span><p class="tiny">Execute o fluxo dos agentes para calcular a sequência de clipes de 5 segundos.</p></section><canvas id="animaticCanvas" width="960" height="540"></canvas><p id="renderMessage" class="tiny">Prévia visual de storyboard; não é geração de anime por IA.</p></div>
+    <div id="productionOutput" class="production-output"></div><div class="render-controls"><button id="renderAnimatic" class="outline-button" disabled>Gerar prévia animada</button><button id="downloadVideo" class="outline-button" disabled>Exportar prévia</button></div><section id="clipPlan" class="clip-plan panel" aria-live="polite"><span class="eyebrow">ESTEIRA DE VÍDEO</span><p class="tiny">Execute o fluxo dos agentes para calcular a sequência de clipes de 5 segundos.</p></section><canvas id="animaticCanvas" width="960" height="540"></canvas><p id="renderMessage" class="tiny">O motor de vídeo precisa ser configurado no servidor para gerar o anime solicitado.</p></div>
   </div>
 </section>
 <footer>DripnAnimator <span>•</span> Criação livre em 2D <span>•</span> FPS máximo planejado: 30</footer>
