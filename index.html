@@ -44,13 +44,46 @@
   <div class="studio-toolbar"><div><span class="eyebrow">SALA DE PRODUÇÃO</span><h3 id="studioTitle">Novo projeto</h3></div><button class="outline-button" id="backHome">← Projetos</button></div>
   <div class="studio-layout">
     <div class="studio-form panel">
+      <div id="creatorWizard" class="creator-wizard">
+        <span class="eyebrow">CRIAÇÃO GUIADA</span>
+        <div class="wizard-progress"><span id="wizardProgress"></span></div>
+        <p class="wizard-count" id="wizardCount">PERGUNTA 1 DE 5</p>
+        <h3 id="wizardQuestion">Qual será o título do seu anime?</h3>
+        <div id="wizardAnswer"></div>
+        <div class="wizard-actions"><button id="wizardBack" class="outline-button" type="button" disabled>Voltar</button><button id="wizardNext" class="primary-button" type="button">Próxima pergunta</button></div>
+        <div id="wizardHistory" class="wizard-history" aria-live="polite"></div>
+      </div>
       <label>Nome do anime<input id="animeName" maxlength="48" placeholder="Ex.: Dragon Seas"></label>
       <label>Ideia principal<textarea id="animeIdea" rows="5" placeholder="Conte o que acontece no seu anime, quem é o protagonista e qual é o objetivo dele..."></textarea></label>
       <div class="two-fields"><label>Gênero<select id="animeGenre"><option>Aventura</option><option>Fantasia</option><option>Ação</option><option>Comédia</option><option>Drama</option><option>Ficção científica</option></select></label><label>Formato<select id="animeFormat"><option>Episódio</option><option>Filme</option><option>Curta</option><option>Série</option></select></label></div>
       <label>Duração pretendida<select id="videoDuration"><option value="60">Até 1 minuto</option><option value="300">Até 5 minutos</option><option value="720">Até 12 minutos</option><option value="1440">Até 24 minutos</option><option value="1800">Até 30 minutos</option><option value="3600">Até 1 hora</option></select></label><button id="runAgents" class="primary-button">Iniciar fluxo dos 10 agentes</button>
       <p class="tiny">O fluxo cria um plano de produção estruturado com base nas informações fornecidas.</p>
     </div>
-    <div class="production panel"><div class="section-heading"><div><span class="eyebrow">PROGRESSO</span><h3>Esteira de produção</h3></div><span class="status">PRONTO PARA COMEÇAR</span></div><div id="pipeline" class="pipeline"><div class="pipeline-empty">Preencha a ideia do seu anime e inicie o fluxo para ver as etapas aqui.</div></div><div id="productionOutput" class="production-output"></div><div class="render-controls"><button id="renderAnimatic" class="outline-button" disabled>Gerar prévia animada</button><button id="downloadVideo" class="outline-button" disabled>Exportar prévia</button></div><section id="clipPlan" class="clip-plan panel" aria-live="polite"><span class="eyebrow">ESTEIRA DE VÍDEO</span><p class="tiny">Execute o fluxo dos agentes para calcular a sequência de clipes de 5 segundos.</p></section><canvas id="animaticCanvas" width="960" height="540"></canvas><p id="renderMessage" class="tiny">Prévia visual de storyboard; não é geração de anime por IA.</p></div>
+    <div class="production panel"><div class="section-heading"><div><span class="eyebrow">PROGRESSO</span><h3>Esteira de produção</h3></div><span class="status">PRONTO PARA COMEÇAR</span></div><div id="pipeline" class="pipeline"><div class="pipeline-empty">Preencha a ideia do seu anime e inicie o fluxo para ver as etapas aqui.</div></div><section id="animeProduction" class="anime-production hidden" aria-live="polite">
+      <div class="production-cover-wrap">
+        <button id="animeLogoButton" class="anime-logo-button" type="button" aria-label="Abrir vídeo do anime">
+          <div id="animeLogoArtwork" class="anime-logo-artwork"></div>
+          <span class="logo-open-hint">ABRIR VÍDEO</span>
+        </button>
+      </div>
+      <div class="production-progress-area">
+        <div class="hollow-spinner" aria-hidden="true"><span></span></div>
+        <div class="progress-copy"><strong id="productionPercent">0%</strong><span id="productionProgressLabel">Preparando a produção</span></div>
+      </div>
+      <div class="production-progress-track"><span id="productionProgressBar"></span></div>
+      <p id="productionActivity" class="production-activity">Aguardando suas respostas.</p>
+      <p id="productionEstimate" class="production-estimate"></p>
+      <div id="videoReadyNotice" class="video-ready-notice hidden">Prévia do storyboard pronta. Toque na logo para assistir.</div>
+    </section>
+    <div id="videoModal" class="video-modal hidden">
+      <div class="video-modal-card">
+        <button id="closeVideoModal" class="video-modal-close" type="button" aria-label="Fechar">×</button>
+        <button id="downloadFinalVideo" class="primary-button video-download" type="button">Baixar vídeo</button>
+        <video id="finalAnimeVideo" controls playsinline></video>
+        <p class="tiny">Esta é uma prévia animada do storyboard. A geração de episódios completos por IA será ativada quando o motor próprio de vídeo estiver integrado.</p>
+      </div>
+    </div>
+    <div id="productionOutput" class="production-output"></div><div class="render-controls"><button id="renderAnimatic" class="outline-button" disabled>Gerar prévia animada</button><button id="downloadVideo" class="outline-button" disabled>Exportar prévia</button></div><section id="clipPlan" class="clip-plan panel" aria-live="polite"><span class="eyebrow">ESTEIRA DE VÍDEO</span><p class="tiny">Execute o fluxo dos agentes para calcular a sequência de clipes de 5 segundos.</p></section><canvas id="animaticCanvas" width="960" height="540"></canvas><p id="renderMessage" class="tiny">Prévia visual de storyboard; não é geração de anime por IA.</p></div>
   </div>
 </section>
 <footer>DripnAnimator <span>•</span> Criação livre em 2D <span>•</span> FPS máximo planejado: 30</footer>
