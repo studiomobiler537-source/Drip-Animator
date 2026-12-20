@@ -255,12 +255,29 @@ $("closeVideoModal").addEventListener("click",()=>{
 $("videoModal").addEventListener("click",e=>{
   if(e.target===$("videoModal")){$("finalAnimeVideo").pause();$("videoModal").classList.add("hidden")}
 });
-$("downloadFinalVideo").addEventListener("click",()=>{
+$("downloadFinalVideo").addEventListener("click",async()=>{
   if(!finalVideoUrl)return;
-  const a=document.createElement("a");
-  a.href=finalVideoUrl;
-  a.download=(wizardAnswers.name||"anime").replace(/[^a-z0-9-_]/gi,"-")+".mp4";
-  document.body.appendChild(a);a.click();a.remove();
+  const button=$("downloadFinalVideo");
+  button.disabled=true;
+  button.textContent="Preparando download...";
+  try{
+    const response=await fetch(finalVideoUrl);
+    if(!response.ok)throw new Error("Não foi possível baixar o vídeo.");
+    const blob=await response.blob();
+    const mime=blob.type||"video/mp4";
+    const extension=mime.includes("webm")?"webm":"mp4";
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;
+    a.download=(wizardAnswers.name||"anime").replace(/[^a-z0-9-_]/gi,"-")+"."+extension;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }catch(error){
+    $("productionActivity").textContent="Download não concluído: "+error.message;
+  }finally{
+    button.disabled=false;
+    button.textContent="Baixar vídeo";
+  }
 });
 $("createProject").onclick=()=>{newProject();startGuidedCreation()};
 $("startQuick").addEventListener("click",()=>setTimeout(startGuidedCreation,0));
