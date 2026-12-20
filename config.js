@@ -1,1 +1,1 @@
-window.DRIP_CONFIG={googleClientId:"COLOQUE_SEU_CLIENT_ID.apps.googleusercontent.com",authEndpoint:"https://SEU-BACKEND.example.com/api/auth/google",sessionEndpoint:"https://SEU-BACKEND.example.com/api/auth/session"};
+window.DRIP_CONFIG={googleClientId:"COLOQUE_SEU_CLIENT_ID.apps.googleusercontent.com",authEndpoint:"https://SEU-BACKEND.example.com/api/auth/google",sessionEndpoint:"https://SEU-BACKEND.example.com/api/auth/session",videoGenerationEndpoint:"https://SEU-BACKEND.example.com/api/video/generations"};
