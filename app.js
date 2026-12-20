@@ -274,7 +274,8 @@ async function pollVideoJob(statusUrl){
     const pct=Math.max(0,Math.min(100,Number(job.progress)||0));
     $("productionPercent").textContent=pct+"%";
     $("productionProgressBar").style.width=pct+"%";
-    $("productionSpinner").classList.remove("stopped");\n    $("productionProgressLabel").textContent=job.statusLabel||"Produzindo seu anime";
+    $("productionSpinner").classList.remove("stopped");
+    $("productionProgressLabel").textContent=job.statusLabel||"Produzindo seu anime";
     $("productionActivity").textContent=job.activity||"O motor está processando os clipes...";
     if(job.coverUrl)$("animeLogoArtwork").innerHTML='<img src="'+esc(job.coverUrl)+'" alt="Capa do anime gerada" />';
     if(job.status==="completed"&&job.videoUrl){
@@ -284,7 +285,8 @@ async function pollVideoJob(statusUrl){
       $("animeLogoButton").disabled=false;
       $("productionPercent").textContent="100%";
       $("productionProgressBar").style.width="100%";
-      $("productionSpinner").classList.add("stopped");\n      $("productionProgressLabel").textContent="Anime concluído";
+      $("productionSpinner").classList.add("stopped");
+      $("productionProgressLabel").textContent="Anime concluído";
       $("productionActivity").textContent="Seu vídeo está pronto. Toque na logo para assistir.";
       $("renderMessage").textContent="Vídeo entregue pelo motor de geração.";
       return;
@@ -292,7 +294,8 @@ async function pollVideoJob(statusUrl){
     if(job.status==="failed")throw new Error(job.error||"A geração falhou.");
     generationPoll=setTimeout(()=>pollVideoJob(statusUrl),2500);
   }catch(error){
-    $("productionSpinner").classList.add("stopped");\n    $("productionProgressLabel").textContent="Produção interrompida";
+    $("productionSpinner").classList.add("stopped");
+    $("productionProgressLabel").textContent="Produção interrompida";
     $("productionActivity").textContent=error.message;
   }
 }
