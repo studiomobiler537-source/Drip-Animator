@@ -1,22 +1,60 @@
 <!doctype html>
-<html lang="pt-BR"><head>
+<html lang="pt-BR">
+<head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f5f5"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="Crie animações 2D quadro a quadro no DripnAnimator.">
+<meta name="theme-color" content="#111"><meta name="description" content="Estúdio de criação de anime com fluxo de produção assistido.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>DripnAnimator — Estúdio de animação</title><link rel="stylesheet" href="styles.css"></head>
+<title>DripnAnimator — Anime Studio</title><link rel="stylesheet" href="styles.css">
+</head>
 <body>
-<div id="loadingScreen" class="loading-screen" role="status" aria-live="polite"><div class="loading-brand"><span class="loading-mark">D</span><span>DripnAnimator</span></div><div class="loading-track"><span></span></div><p>Preparando seu estúdio...</p></div>
-<header class="topbar"><a class="brand" href="#"><span class="brand-mark">D</span><span>DripnAnimator</span></a><div class="top-actions"><button id="help" class="subtle-button">Ajuda</button><button class="primary" id="newProject">＋ Novo projeto</button></div></header>
-<main>
-<section id="welcome" class="welcome panel"><p class="eyebrow">SEU ESTÚDIO DE ANIMAÇÃO 2D</p><h1>Suas ideias ganham movimento.</h1><p class="muted intro-copy">Desenhe quadro por quadro e transforme seus desenhos em animações.</p><label for="username">Como podemos te chamar?</label><div class="inline"><input id="username" maxlength="24" placeholder="Seu nome ou apelido" autocomplete="nickname"><button class="primary" id="start">Entrar no estúdio →</button></div></section>
-<section id="home" class="hidden"><div class="heading"><div><p class="eyebrow">ÁREA DE TRABALHO</p><h1>Meus projetos</h1><p class="muted">Continue de onde sua criatividade parou.</p></div><button class="primary" id="newProject2">＋ Criar projeto</button></div><div id="projects" class="projects"></div><p id="empty" class="empty panel">Você ainda não tem projetos.<br><span class="muted">Crie seu primeiro desenho animado!</span></p></section>
-<section id="editor" class="hidden">
-<div class="editorbar panel"><button id="back" class="back-button">← Projetos</button><input id="projectName" value="Minha animação" aria-label="Nome do projeto"><label class="fps-control">FPS <input id="fps" type="number" min="1" max="30" value="12"></label><button class="primary" id="play">▶ Reproduzir</button><button id="export" class="export-button">Exportar PNG</button></div>
-<div class="workspace"><aside class="tools panel" aria-label="Ferramentas de desenho"><button class="tool selected" data-tool="pen" title="Lápis" aria-label="Lápis">✎</button><button class="tool" data-tool="eraser" title="Borracha" aria-label="Borracha">⌫</button><div class="tool-separator"></div><label>Cor<input id="color" type="color" value="#222222" aria-label="Cor do lápis"></label><label>Tamanho<input id="size" type="range" min="1" max="40" value="5"></label><button id="clear" class="clear-button">Limpar</button></aside>
-<div class="canvasarea panel"><div class="canvas-topline"><span>ÁREA DE DESENHO</span><span class="canvas-dimensions">800 × 450</span></div><div id="canvasStage" class="canvas-stage"><canvas id="canvas" width="800" height="450"></canvas></div><div class="canvashint"><small>1 dedo: desenhar <span>•</span> 2 dedos: mover e zoom</small><button id="resetView" type="button">Centralizar visualização</button></div></div></div>
-<div class="timeline panel"><div class="timelinehead"><div><h2>Linha do tempo</h2><p class="muted">Cada quadro é um instante da sua animação.</p></div><div class="frame-actions"><button class="primary" id="add">＋ Quadro</button><button id="duplicate">Duplicar</button><button id="remove">Excluir</button></div></div><div id="frames" class="frames"></div></div>
-<div class="preview panel"><div><strong>Pré-visualização</strong><p class="muted">Veja o movimento da animação.</p></div><canvas id="preview" width="400" height="225"></canvas><span id="status" class="muted">Quadro 1</span></div>
-</section></main>
-<dialog id="guide"><button id="close" class="close" aria-label="Fechar">×</button><p class="eyebrow">GUIA RÁPIDO</p><h2>Como animar</h2><ol><li>Desenhe no primeiro quadro.</li><li>Adicione outro quadro e mude um pouco o desenho.</li><li>Repita para criar movimento.</li><li>Ajuste o FPS e aperte Reproduzir.</li></ol><p class="muted">Seus projetos ficam salvos neste navegador.</p></dialog>
-<script src="app.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script></body></html>
+<section id="auth" class="auth-screen">
+  <div class="auth-card">
+    <div class="logo large"><span class="logo-mark">D</span><span>DripnAnimator</span></div>
+    <div class="hero-art"><div class="art-ring"></div><div class="art-head">✦</div><div class="art-film">▶　▤　▶</div></div>
+    <p class="eyebrow">SEU ESTÚDIO DE ANIME</p><h1>Suas ideias.<br><span>Um anime inteiro.</span></h1>
+    <p class="muted">Entre para organizar seus projetos e começar a produção com seus 10 agentes.</p>
+    <button id="googleLogin" class="google-button"><b class="google-g">G</b> Continuar com Google</button>
+    <p class="tiny">A conexão segura com Google será ativada após configurar o OAuth do projeto.</p>
+    <button id="previewAccess" class="text-button">Explorar demonstração sem entrar</button>
+  </div>
+</section>
+<div id="app" class="app-shell hidden">
+<aside class="sidebar">
+  <div class="logo"><span class="logo-mark">D</span><span>DripnAnimator</span></div>
+  <button class="nav active" data-page="home">⌂ <span>Início</span></button>
+  <button class="nav" data-page="agents">✧ <span>10 agentes</span></button>
+  <button class="nav" data-page="studio">▣ <span>Estúdio</span></button>
+  <div class="side-bottom"><div class="avatar">D</div><div><b id="profileName">Visitante</b><small>Modo demonstração</small></div></div>
+</aside>
+<main class="main">
+<header class="topbar"><div><span class="eyebrow">ANIME PRODUCTION STUDIO</span><h2 id="pageTitle">Seu universo começa aqui</h2></div><button class="user-pill" id="accountButton">D <span>Conta</span>⌄</button></header>
+<section id="homePage" class="page">
+  <div class="welcome-card"><div><span class="eyebrow light">DA PRIMEIRA IDEIA AO EPISÓDIO</span><h1>Transforme sua<br>imaginação em história.</h1><p>Planeje personagens, mundos, cenas e a produção do seu anime em um só lugar.</p><button id="createProject" class="button-light">＋ Criar novo anime</button></div><div class="welcome-symbol"><div class="symbol-circle">▶</div><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div></div></div>
+  <div class="section-heading"><div><span class="eyebrow">SEU TRABALHO</span><h3>Projetos recentes</h3></div><span class="muted" id="projectCount">0 projetos</span></div>
+  <div id="projectList" class="project-grid"><div class="empty-state"><span>▧</span><b>Nenhum projeto ainda</b><p>Crie seu primeiro anime para começar.</p></div></div>
+  <div class="section-heading"><div><span class="eyebrow">EQUIPE DE PRODUÇÃO</span><h3>Seus 10 agentes</h3></div><button class="outline-button" data-go="agents">Ver equipe →</button></div>
+  <div id="agentPreview" class="agent-preview"></div>
+</section>
+<section id="agentsPage" class="page hidden">
+  <div class="intro-row"><div><span class="eyebrow">EQUIPE CRIATIVA</span><h3>Dez especialidades. Um só projeto.</h3><p class="muted">Cada agente cuida de uma etapa do planejamento do seu anime.</p></div></div>
+  <div id="agentGrid" class="agent-grid"></div>
+  <div class="notice"><b>Como funciona agora</b><p>Esta primeira versão organiza as etapas, registra as decisões e prepara os materiais. Os agentes ainda não estão ligados a um modelo generativo real; a geração automática de imagens, vozes e vídeo será integrada quando houver um modelo aberto e infraestrutura compatível.</p></div>
+</section>
+<section id="studioPage" class="page hidden">
+  <div class="studio-toolbar"><div><span class="eyebrow">SALA DE PRODUÇÃO</span><h3 id="studioTitle">Novo projeto</h3></div><button class="outline-button" id="backHome">← Projetos</button></div>
+  <div class="studio-layout">
+    <div class="studio-form panel">
+      <label>Nome do anime<input id="animeName" maxlength="48" placeholder="Ex.: Dragon Seas"></label>
+      <label>Ideia principal<textarea id="animeIdea" rows="5" placeholder="Conte o que acontece no seu anime, quem é o protagonista e qual é o objetivo dele..."></textarea></label>
+      <div class="two-fields"><label>Gênero<select id="animeGenre"><option>Aventura</option><option>Fantasia</option><option>Ação</option><option>Comédia</option><option>Drama</option><option>Ficção científica</option></select></label><label>Formato<select id="animeFormat"><option>Episódio</option><option>Filme</option><option>Curta</option><option>Série</option></select></label></div>
+      <button id="runAgents" class="primary-button">✧ Iniciar fluxo dos 10 agentes</button>
+      <p class="tiny">O fluxo cria um plano de produção estruturado com base nas informações fornecidas.</p>
+    </div>
+    <div class="production panel"><div class="section-heading"><div><span class="eyebrow">PROGRESSO</span><h3>Esteira de produção</h3></div><span class="status">PRONTO PARA COMEÇAR</span></div><div id="pipeline" class="pipeline"><div class="pipeline-empty">Preencha a ideia do seu anime e inicie o fluxo para ver as etapas aqui.</div></div><div id="productionOutput" class="production-output"></div></div>
+  </div>
+</section>
+<footer>DripnAnimator <span>•</span> Criação livre em 2D <span>•</span> FPS máximo planejado: 30</footer>
+</main></div>
+<div id="modal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="close">×</button><span class="eyebrow">NOVO PROJETO</span><h3>Vamos criar seu anime?</h3><p class="muted">Dê um nome ao projeto e conte a ideia inicial.</p><label>Nome<input id="quickName" maxlength="48" placeholder="Nome do anime"></label><label>Ideia<textarea id="quickIdea" rows="3" placeholder="Qual é a história?"></textarea></label><button id="startQuick" class="primary-button">Criar projeto</button></div></div>
+<script src="app.js"></script>
+</body></html>
