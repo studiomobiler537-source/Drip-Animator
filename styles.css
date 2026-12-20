@@ -6,3 +6,5 @@
 @media(max-width:620px){.clip-stats b{font-size:17px}.clip-steps{grid-template-columns:1fr}.clip-list{grid-template-columns:1fr}}
 
 .google-login-fallback{width:min(100%,280px);min-height:44px;padding:10px 16px;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;border:1px solid #dadce0;border-radius:6px;color:#3c4043;font:500 14px Arial,sans-serif;box-shadow:0 1px 2px #00000012}.google-login-fallback:active{background:#f7f8f8}.google-g-mark{font-weight:800;font-size:19px;color:#4285f4}
+
+.google-login-fallback{width:min(100%,280px);min-height:44px;padding:10px 16px;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;border:1px solid #dadce0;border-radius:6px;color:#3c4043;font:500 14px Arial,sans-serif;box-shadow:0 1px 2px #00000012}.google-login-fallback:active{background:#f7f8f8}.google-g-mark{font-weight:800;font-size:19px;color:#4285f4}
