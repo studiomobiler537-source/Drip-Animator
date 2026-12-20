@@ -95,5 +95,140 @@ $("experimentButton").addEventListener("click",()=>{
   renderProjects();
   show("home");
 });
+
+/* Assistente guiado e apresentação da prévia de produção */
+const wizardSteps=[
+  {key:"name",question:"Qual será o título do seu anime?",type:"text",placeholder:"Digite o título do anime",label:"Título"},
+  {key:"idea",question:"Como é a história do seu anime?",type:"textarea",placeholder:"Descreva o protagonista, o mundo e o que acontece...",label:"Descrição"},
+  {key:"genre",question:"Qual é o gênero principal?",type:"select",options:["Aventura","Fantasia","Ação","Comédia","Drama","Ficção científica"],label:"Gênero"},
+  {key:"format",question:"O que você quer criar?",type:"select",options:["Episódio","Filme","Curta","Série"],label:"Formato"},
+  {key:"duration",question:"Qual será a duração pretendida?",type:"select",options:[["60","Até 1 minuto"],["300","Até 5 minutos"],["720","Até 12 minutos"],["1440","Até 24 minutos"],["1800","Até 30 minutos"],["3600","Até 1 hora"]],label:"Duração"}
+];
+let wizardIndex=0;
+const wizardAnswers={name:"",idea:"",genre:"Aventura",format:"Episódio",duration:"60"};
+let finalVideoUrl="";
+function renderWizard(){
+  const step=wizardSteps[wizardIndex];
+  $("wizardCount").textContent="PERGUNTA "+(wizardIndex+1)+" DE "+wizardSteps.length;
+  $("wizardQuestion").textContent=step.question;
+  $("wizardProgress").style.width=((wizardIndex+1)/wizardSteps.length*100)+"%";
+  $("wizardBack").disabled=wizardIndex===0;
+  $("wizardNext").textContent=wizardIndex===wizardSteps.length-1?"Criar meu anime":"Próxima pergunta";
+  let field="";
+  if(step.type==="textarea") field='<textarea id="wizardField" rows="5" placeholder="'+step.placeholder+'">'+esc(wizardAnswers[step.key])+'</textarea>';
+  else if(step.type==="select"){
+    const opts=step.options.map(o=>{const val=Array.isArray(o)?o[0]:o;const label=Array.isArray(o)?o[1]:o;const selected=wizardAnswers[step.key]===val?" selected":"";return '<option value="'+esc(val)+'"'+selected+'>'+esc(label)+'</option>'}).join("");
+    field='<select id="wizardField">'+opts+'</select>';
+  }else field='<input id="wizardField" type="text" maxlength="48" placeholder="'+step.placeholder+'" value="'+esc(wizardAnswers[step.key])+'">';
+  $("wizardAnswer").innerHTML=field;
+  $("wizardHistory").innerHTML=wizardSteps.slice(0,wizardIndex).map(s=>'<div class="wizard-answer-row"><span>'+s.label+'</span><b>'+esc(wizardAnswers[s.key])+'</b></div>').join("");
+}
+function startGuidedCreation(){
+  wizardIndex=0;
+  Object.assign(wizardAnswers,{name:"",idea:"",genre:"Aventura",format:"Episódio",duration:"60"});
+  renderWizard();
+  $("animeProduction").classList.add("hidden");
+}
+$("wizardNext").addEventListener("click",()=>{
+  const step=wizardSteps[wizardIndex],field=$("wizardField");
+  const value=field.value.trim();
+  if((step.key==="name"||step.key==="idea")&&!value){field.focus();field.classList.add("field-error");return}
+  wizardAnswers[step.key]=value;
+  if(wizardIndex<wizardSteps.length-1){wizardIndex++;renderWizard();return}
+  $("animeName").value=wizardAnswers.name;
+  $("animeIdea").value=wizardAnswers.idea;
+  $("animeGenre").value=wizardAnswers.genre;
+  $("animeFormat").value=wizardAnswers.format;
+  $("videoDuration").value=wizardAnswers.duration;
+  $("studioTitle").textContent=wizardAnswers.name;
+  $("runAgents").click();
+  startProductionPreview();
+});
+$("wizardBack").addEventListener("click",()=>{
+  if(wizardIndex>0){wizardAnswers[wizardSteps[wizardIndex].key]=$("wizardField").value.trim();wizardIndex--;renderWizard()}
+});
+function createAnimeCover(){
+  const title=esc(wizardAnswers.name||"Meu anime").slice(0,42);
+  const description=esc((wizardAnswers.idea||"Uma nova história está começando.").slice(0,110));
+  const genre=esc(wizardAnswers.genre||"Aventura").toUpperCase();
+  $("animeLogoArtwork").innerHTML='<svg viewBox="0 0 640 360" role="img" aria-label="Arte de apresentação de '+title+'"><defs><linearGradient id="coverGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#090909"/><stop offset="1" stop-color="#555"/></linearGradient><radialGradient id="coverGlow"><stop offset="0" stop-color="#999" stop-opacity=".65"/><stop offset="1" stop-color="#222" stop-opacity="0"/></radialGradient></defs><rect width="640" height="360" fill="url(#coverGradient)"/><circle cx="480" cy="115" r="190" fill="url(#coverGlow)"/><circle cx="480" cy="115" r="106" fill="none" stroke="#aaa" stroke-opacity=".45"/><circle cx="480" cy="115" r="130" fill="none" stroke="#ddd" stroke-opacity=".22" stroke-dasharray="3 10"/><path d="M0 285 Q160 210 320 280 T640 260 V360 H0Z" fill="#050505" opacity=".8"/><text x="48" y="70" fill="#bbb" font-size="13" letter-spacing="4">DRIPNANIMATOR ORIGINAL</text><text x="48" y="205" fill="#fff" font-size="46" font-weight="800">'+title+'</text><text x="50" y="242" fill="#ccc" font-size="15" letter-spacing="3">'+genre+'</text><text x="50" y="300" fill="#ddd" font-size="13">'+description+'</text></svg>';
+}
+function startProductionPreview(){
+  $("animeProduction").classList.remove("hidden");
+  $("videoReadyNotice").classList.add("hidden");
+  $("animeLogoButton").disabled=true;
+  $("productionPercent").textContent="0%";
+  $("productionProgressBar").style.width="0%";
+  $("productionProgressLabel").textContent="Preparando a prévia";
+  $("productionActivity").textContent="Organizando o roteiro e as informações do anime...";
+  const duration=Number(wizardAnswers.duration||60),clips=Math.ceil(duration/5);
+  $("productionEstimate").textContent="Plano do episódio: "+clips.toLocaleString("pt-BR")+" clipes de 5 segundos. O indicador acompanha a criação desta prévia de storyboard.";
+  createAnimeCover();
+  if(!window.MediaRecorder||!$("animaticCanvas").captureStream){
+    $("productionActivity").textContent="Este navegador não oferece suporte à gravação da prévia.";
+    $("productionProgressLabel").textContent="Renderização indisponível";
+    return;
+  }
+  if(!current||!current.plan){$("productionActivity").textContent="Não foi possível preparar o storyboard.";return}
+  cancelAnimationFrame(animFrame);
+  const canvas=$("animaticCanvas");
+  const stream=canvas.captureStream(30);
+  let recorder;
+  try{recorder=new MediaRecorder(stream,{mimeType:"video/webm"})}catch{recorder=new MediaRecorder(stream)}
+  const chunks=[];
+  const started=performance.now();
+  const totalMs=15000;
+  const update=()=>{
+    const elapsed=Math.min(performance.now()-started,totalMs);
+    const pct=Math.min(99,Math.floor(elapsed/totalMs*100));
+    $("productionPercent").textContent=pct+"%";
+    $("productionProgressBar").style.width=pct+"%";
+    $("productionProgressLabel").textContent="Renderizando prévia";
+    $("productionActivity").textContent=elapsed<4000?"Preparando a sequência de cenas...":elapsed<8500?"Montando os quadros do storyboard...":elapsed<12000?"Sincronizando a sequência visual...":"Finalizando o arquivo de vídeo...";
+    drawAnimatic(elapsed);
+    if(elapsed<totalMs)requestAnimationFrame(update);
+  };
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  recorder.onstop=()=>{
+    stream.getTracks().forEach(track=>track.stop());
+    const blob=new Blob(chunks,{type:"video/webm"});
+    if(finalVideoUrl)URL.revokeObjectURL(finalVideoUrl);
+    finalVideoUrl=URL.createObjectURL(blob);
+    $("finalAnimeVideo").src=finalVideoUrl;
+    $("productionPercent").textContent="100%";
+    $("productionProgressBar").style.width="100%";
+    $("productionProgressLabel").textContent="Prévia concluída";
+    $("productionActivity").textContent="A prévia do storyboard está pronta. Toque na logo para assistir.";
+    $("videoReadyNotice").classList.remove("hidden");
+    $("animeLogoButton").disabled=false;
+    $("renderMessage").textContent="Prévia WebM pronta. Não é um episódio completo gerado por IA.";
+  };
+  recorder.start(250);
+  requestAnimationFrame(update);
+  setTimeout(()=>{if(recorder.state!=="inactive")recorder.stop()},totalMs);
+}
+$("animeLogoButton").addEventListener("click",()=>{
+  if(!finalVideoUrl)return;
+  $("videoModal").classList.remove("hidden");
+  $("finalAnimeVideo").play().catch(()=>{});
+});
+$("closeVideoModal").addEventListener("click",()=>{
+  $("finalAnimeVideo").pause();
+  $("videoModal").classList.add("hidden");
+});
+$("videoModal").addEventListener("click",e=>{
+  if(e.target===$("videoModal")){$("finalAnimeVideo").pause();$("videoModal").classList.add("hidden")}
+});
+$("downloadFinalVideo").addEventListener("click",()=>{
+  if(!finalVideoUrl)return;
+  const a=document.createElement("a");
+  a.href=finalVideoUrl;
+  a.download=(wizardAnswers.name||"anime").replace(/[^a-z0-9-_]/gi,"-")+"-previa.webm";
+  document.body.appendChild(a);a.click();a.remove();
+});
+$("createProject").addEventListener("click",startGuidedCreation);
+$("startQuick").addEventListener("click",()=>setTimeout(startGuidedCreation,0));
+renderWizard();
+
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
