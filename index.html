@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111116">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111116"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>DripnAnimator</title><link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -11,11 +11,11 @@
 <section id="home" class="hidden"><div class="heading"><div><p class="eyebrow">SEU ESPAÇO</p><h1>Meus projetos</h1></div><button class="primary" id="newProject2">＋ Novo projeto</button></div><div id="projects" class="projects"></div><p id="empty" class="empty">Você ainda não tem projetos. Crie seu primeiro!</p></section>
 <section id="editor" class="hidden">
 <div class="editorbar"><button id="back">← Projetos</button><input id="projectName" value="Minha animação" aria-label="Nome do projeto"><label>FPS <input id="fps" type="number" min="1" max="30" value="12"></label><button class="primary" id="play">▶ Reproduzir</button><button id="export">Exportar PNG</button></div>
-<div class="workspace"><aside class="tools"><button class="tool selected" data-tool="pen" title="Lápis">✎</button><button class="tool" data-tool="eraser" title="Borracha">⌫</button><label>Cor<input id="color" type="color" value="#24202e"></label><label>Tamanho<input id="size" type="range" min="1" max="40" value="5"></label><button id="clear">Limpar</button></aside><div class="canvasarea"><canvas id="canvas" width="800" height="450"></canvas><small>Desenhe aqui usando o mouse ou toque.</small></div></div>
+<div class="workspace"><aside class="tools"><button class="tool selected" data-tool="pen" title="Lápis">✎</button><button class="tool" data-tool="eraser" title="Borracha">⌫</button><label>Cor<input id="color" type="color" value="#24202e"></label><label>Tamanho<input id="size" type="range" min="1" max="40" value="5"></label><button id="clear">Limpar</button></aside><div class="canvasarea"><div id="canvasStage" class="canvas-stage"><canvas id="canvas" width="800" height="450"></canvas></div><div class="canvashint"><small>1 dedo: desenhar • 2 dedos: mover e dar zoom</small><button id="resetView" type="button">Centralizar</button></div></div></div>
 <div class="timeline card"><div class="timelinehead"><h2>Linha do tempo</h2><div><button class="primary" id="add">＋ Quadro</button><button id="duplicate">Duplicar</button><button id="remove">Excluir</button></div></div><div id="frames" class="frames"></div></div>
 <div class="preview card"><canvas id="preview" width="400" height="225"></canvas><span id="status" class="muted">Quadro 1</span></div>
 </section>
 </main>
 <dialog id="guide"><button id="close" class="close">×</button><p class="eyebrow">GUIA RÁPIDO</p><h2>Como animar</h2><ol><li>Desenhe no primeiro quadro.</li><li>Adicione outro quadro e mude um pouco o desenho.</li><li>Repita para criar movimento.</li><li>Ajuste o FPS e aperte Reproduzir.</li></ol><p class="muted">Esta versão salva seus projetos neste navegador.</p></dialog>
-<script src="app.js"></script>
+<script src="app.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
 </body></html>
