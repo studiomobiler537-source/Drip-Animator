@@ -87,6 +87,13 @@ function startAnimatic(){if(!current||!current.plan)return;cancelAnimationFrame(
 function exportAnimatic(){const canvas=$("animaticCanvas");if(!canvas.captureStream||!window.MediaRecorder){$("renderMessage").textContent="Gravação de vídeo não suportada neste navegador.";return}startAnimatic();const rec=new MediaRecorder(canvas.captureStream(30));const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{const url=URL.createObjectURL(new Blob(chunks,{type:"video/webm"})),link=document.createElement("a");link.href=url;link.download=(current.name||"anime")+"-animatic.webm";link.click();URL.revokeObjectURL(url);$("renderMessage").textContent="Prévia WebM exportada. Isto é um animatic de storyboard, não um episódio gerado por IA."};rec.start();$("renderMessage").textContent="Gravando prévia por 15 segundos...";setTimeout(()=>{if(rec.state!=="inactive")rec.stop()},15000)}
 $("renderAnimatic").onclick=startAnimatic;$("downloadVideo").onclick=exportAnimatic;
 const originalRun=$("runAgents").onclick;$("runAgents").addEventListener("click",()=>setTimeout(()=>{if(current&&current.plan){$("renderAnimatic").disabled=false;$("downloadVideo").disabled=false}},0));
-renderAgents();renderProjects();initGoogle();
+renderAgents();renderProjects();
+$("experimentButton").addEventListener("click",()=>{
+  $("profileName").textContent="Visitante";
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  renderProjects();
+  show("home");
+});
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
