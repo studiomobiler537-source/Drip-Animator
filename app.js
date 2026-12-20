@@ -1,23 +1,23 @@
 (()=>{
 const $=id=>document.getElementById(id);
 const agents=[
-["✎","Roteirista","Transforma a ideia inicial em premissa, conflito e estrutura da história."],
-["🎬","Diretor","Define o tom, a linguagem visual e a visão criativa do anime."],
-["♙","Personagens","Organiza protagonistas, aliados, antagonistas e suas motivações."],
-["🌍","Mundos","Planeja lugares, culturas, regras e cenários do universo."],
-["☷","Diálogos","Estrutura conversas, personalidade de fala e momentos importantes."],
-["▦","Storyboard","Divide a história em cenas e quadros planejados."],
-["✧","Animador","Planeja movimentos, ações e continuidade entre quadros."],
-["◉","Câmera","Define enquadramentos, planos e movimentos de câmera."],
-["♫","Áudio","Lista necessidades de trilha, efeitos e ambiente sonoro."],
-["▣","Editor","Organiza cenas, ritmo, sequência e montagem do episódio."]
+["","Roteirista","Transforma a ideia inicial em premissa, conflito e estrutura da história."],
+["","Diretor","Define o tom, a linguagem visual e a visão criativa do anime."],
+["","Personagens","Organiza protagonistas, aliados, antagonistas e suas motivações."],
+["","Mundos","Planeja lugares, culturas, regras e cenários do universo."],
+["","Diálogos","Estrutura conversas, personalidade de fala e momentos importantes."],
+["","Storyboard","Divide a história em cenas e quadros planejados."],
+["","Animador","Planeja movimentos, ações e continuidade entre quadros."],
+["","Câmera","Define enquadramentos, planos e movimentos de câmera."],
+["","Áudio","Lista necessidades de trilha, efeitos e ambiente sonoro."],
+["","Editor","Organiza cenas, ritmo, sequência e montagem do episódio."]
 ];
-let projects=load(),current=null;
+let projects=load(),current=null;\nconst agentIcon=i=>`<svg viewBox="0 0 24 24" aria-hidden="true">${["<path d='M4 5h16v14H4zM7 9h10M7 13h7'/>","<circle cx='12' cy='12' r='8'/><path d='M12 4v16M4 12h16'/>","<circle cx='12' cy='8' r='3'/><path d='M5 20c0-4 2-6 7-6s7 2 7 6'/>","<path d='m3 18 6-12 5 8 3-5 4 9z'/>","<path d='M4 5h16v12H9l-5 3zM8 9h8'/>","<rect x='4' y='4' width='16' height='16'/><path d='M4 10h16M10 10v10'/>","<path d='M4 18 9 6l4 12 3-8 4 8'/>","<circle cx='12' cy='12' r='8'/><circle cx='12' cy='12' r='3'/>","<path d='M4 14V9a2 2 0 0 1 4 0v5M8 12h8M16 9a2 2 0 0 1 4 0v5'/>","<rect x='3' y='5' width='18' height='14'/><path d='m10 9 5 3-5 3z'/>"][i]}</svg>`;
 function load(){try{return JSON.parse(localStorage.getItem("drip-anime-projects-v1"))||[]}catch{return[]}}
 function save(){localStorage.setItem("drip-anime-projects-v1",JSON.stringify(projects))}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function show(page){["home","agents","studio"].forEach(p=>$ (p+"Page").classList.toggle("hidden",p!==page));document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("pageTitle").textContent=page==="home"?"Seu universo começa aqui":page==="agents"?"Equipe de agentes":"Estúdio de produção"}
-function renderAgents(){const markup=agents.map((a,i)=>'<article class="agent-card"><div class="agent-icon">'+a[0]+'</div><div><h4>'+(i+1)+'. '+a[1]+'</h4><p>'+a[2]+'</p></div></article>').join("");$("agentGrid").innerHTML=markup;$("agentPreview").innerHTML=agents.slice(0,5).map((a,i)=>'<div class="agent-chip"><b>'+a[0]+'</b>'+a[1]+'</div>').join("")}
+function renderAgents(){const markup=agents.map((a,i)=>'<article class="agent-card"><div class="agent-icon">'+a[0]+'</div><div><h4>'+(i+1)+'. '+a[1]+'</h4><p>'+a[2]+'</p></div></article>').join("");$("agentGrid").innerHTML=markup;$("agentPreview").innerHTML=agents.slice(0,5).map((a,i)=>'<div class="agent-chip">'+agentIcon(i)+'<b>'+a[1]+'</b></div>').join("")}
 function renderProjects(){$("projectCount").textContent=projects.length+" projeto(s)";$("projectList").innerHTML=projects.length?projects.map((p,i)=>'<article class="project-card" data-index="'+i+'"><div class="project-thumb">▶</div><h4>'+esc(p.name)+'</h4><p>'+esc(p.genre||"Anime")+" · "+new Date(p.updated||Date.now()).toLocaleDateString("pt-BR")+'</p></article>').join(""):'<div class="empty-state"><span>▧</span><b>Nenhum projeto ainda</b><p>Crie seu primeiro anime para começar.</p></div>';document.querySelectorAll(".project-card").forEach(el=>el.onclick=()=>openProject(+el.dataset.index))}
 function openProject(i){current=projects[i];$("animeName").value=current.name;$("animeIdea").value=current.idea;$("animeGenre").value=current.genre||"Aventura";$("animeFormat").value=current.format||"Episódio";$("studioTitle").textContent=current.name;show("studio");if(current.plan)renderPlan(current.plan)}
 function newProject(name="",idea=""){current={name,idea,genre:"Aventura",format:"Episódio",updated:Date.now()};$("animeName").value=name;$("animeIdea").value=idea;$("animeGenre").value="Aventura";$("animeFormat").value="Episódio";$("studioTitle").textContent=name||"Novo projeto";$("productionOutput").innerHTML="";$("pipeline").innerHTML='<div class="pipeline-empty">Preencha a ideia do seu anime e inicie o fluxo para ver as etapas aqui.</div>';show("studio")}
