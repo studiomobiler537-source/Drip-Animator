@@ -99,14 +99,14 @@ $("experimentButton").addEventListener("click",()=>{
 /* Assistente guiado e apresentação da prévia de produção */
 const wizardSteps=[
   {key:"name",question:"Qual será o título do seu anime?",type:"text",placeholder:"Digite o título do anime",label:"Título"},
-  {key:"idea",question:"Como é a história do seu anime?",type:"textarea",placeholder:"Descreva o protagonista, o mundo e o que acontece...",label:"Descrição"},
+  {key:"idea",question:"Descreva exatamente o vídeo que você quer criar",type:"textarea",placeholder:"Descreva personagem, cenário, ações em ordem, câmera, estilo visual, iluminação e áudio...",label:"Descrição",references:true},
   {key:"genre",question:"Qual é o gênero principal?",type:"select",options:["Aventura","Fantasia","Ação","Comédia","Drama","Ficção científica"],label:"Gênero"},
   {key:"format",question:"O que você quer criar?",type:"select",options:["Episódio","Filme","Curta","Série"],label:"Formato"},
   {key:"duration",question:"Qual será a duração pretendida?",type:"select",options:[["60","Até 1 minuto"],["300","Até 5 minutos"],["720","Até 12 minutos"],["1440","Até 24 minutos"],["1800","Até 30 minutos"],["3600","Até 1 hora"]],label:"Duração"}
 ];
 let wizardIndex=0;
 const wizardAnswers={name:"",idea:"",genre:"Aventura",format:"Episódio",duration:"60"};
-let finalVideoUrl="";
+let finalVideoUrl="";\nlet referenceFiles=[];\nlet generationPoll=null;
 function renderWizard(){
   const step=wizardSteps[wizardIndex];
   $("wizardCount").textContent="PERGUNTA "+(wizardIndex+1)+" DE "+wizardSteps.length;
@@ -125,7 +125,7 @@ function renderWizard(){
 }
 function startGuidedCreation(){
   wizardIndex=0;
-  Object.assign(wizardAnswers,{name:"",idea:"",genre:"Aventura",format:"Episódio",duration:"60"});
+  Object.assign(wizardAnswers,{name:"",idea:"",genre:"Aventura",format:"Episódio",duration:"60"});\n  referenceFiles=[];\n  $("referencePreview").innerHTML="";
   renderWizard();
   $("animeProduction").classList.add("hidden");
 }
@@ -153,59 +153,95 @@ function createAnimeCover(){
   const genre=esc(wizardAnswers.genre||"Aventura").toUpperCase();
   $("animeLogoArtwork").innerHTML='<svg viewBox="0 0 640 360" role="img" aria-label="Arte de apresentação de '+title+'"><defs><linearGradient id="coverGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#090909"/><stop offset="1" stop-color="#555"/></linearGradient><radialGradient id="coverGlow"><stop offset="0" stop-color="#999" stop-opacity=".65"/><stop offset="1" stop-color="#222" stop-opacity="0"/></radialGradient></defs><rect width="640" height="360" fill="url(#coverGradient)"/><circle cx="480" cy="115" r="190" fill="url(#coverGlow)"/><circle cx="480" cy="115" r="106" fill="none" stroke="#aaa" stroke-opacity=".45"/><circle cx="480" cy="115" r="130" fill="none" stroke="#ddd" stroke-opacity=".22" stroke-dasharray="3 10"/><path d="M0 285 Q160 210 320 280 T640 260 V360 H0Z" fill="#050505" opacity=".8"/><text x="48" y="70" fill="#bbb" font-size="13" letter-spacing="4">DRIPNANIMATOR ORIGINAL</text><text x="48" y="205" fill="#fff" font-size="46" font-weight="800">'+title+'</text><text x="50" y="242" fill="#ccc" font-size="15" letter-spacing="3">'+genre+'</text><text x="50" y="300" fill="#ddd" font-size="13">'+description+'</text></svg>';
 }
-function startProductionPreview(){
+function buildVideoBrief(){
+  const text=wizardAnswers.idea.trim();
+  const sentences=text.split(/[.!?\\n]+/).map(s=>s.trim()).filter(Boolean);
+  const duration=Number(wizardAnswers.duration||60),clips=Math.ceil(duration/5);
+  const cameraWords=["close-up","plano fechado","plano aberto","plano geral","por trás","de cima","câmera acompanha","travelling","zoom"];
+  const styleWords=["anime","2d","3d","cinematográfico","realista","cartoon","mangá"];
+  return {
+    title:wizardAnswers.name,description:text,genre:wizardAnswers.genre,format:wizardAnswers.format,durationSeconds:duration,
+    clipSeconds:5,totalClips:clips,sceneBeats:sentences,
+    cameraHints:cameraWords.filter(w=>text.toLowerCase().includes(w)),
+    styleHints:styleWords.filter(w=>text.toLowerCase().includes(w)),
+    continuity:{preserveCharacterIdentity:true,preserveClothing:true,preserveEnvironment:true,preserveColorPalette:true,chronologicalActions:true},
+    references:referenceFiles.map(f=>({name:f.name,type:f.type,size:f.size}))
+  };
+}
+function showVideoBrief(brief){
+  $("videoBrief").classList.remove("hidden");
+  $("videoBrief").innerHTML='<h4>Interpretação do pedido</h4><div class="brief-grid"><div><b>História e ações</b><p>'+esc(brief.sceneBeats.join(" · ")||brief.description)+'</p></div><div><b>Câmera e estilo identificados</b><p>'+esc([...brief.cameraHints,...brief.styleHints].join(", ")||"Seguir as instruções da descrição")+'</p></div><div><b>Continuidade</b><p>Manter personagens, roupas, cenário, paleta visual e ordem das ações entre os clipes.</p></div><div><b>Referências</b><p>'+brief.references.length+' imagem(ns) anexada(s)'+(brief.references.length?": "+brief.references.map(r=>esc(r.name)).join(", "):" — nenhuma imagem enviada")+'</p></div></div><p class="tiny">Este é um resumo técnico preparado pelo aplicativo. A interpretação semântica avançada depende do modelo conectado ao motor de vídeo.</p>';
+}
+async function startProductionPreview(){
   $("animeProduction").classList.remove("hidden");
   $("videoReadyNotice").classList.add("hidden");
   $("animeLogoButton").disabled=true;
   $("productionPercent").textContent="0%";
   $("productionProgressBar").style.width="0%";
-  $("productionProgressLabel").textContent="Preparando a prévia";
-  $("productionActivity").textContent="Organizando o roteiro e as informações do anime...";
-  const duration=Number(wizardAnswers.duration||60),clips=Math.ceil(duration/5);
-  $("productionEstimate").textContent="Plano do episódio: "+clips.toLocaleString("pt-BR")+" clipes de 5 segundos. O indicador acompanha a criação desta prévia de storyboard.";
+  $("productionProgressLabel").textContent="Preparando solicitação";
+  $("productionActivity").textContent="Organizando descrição, referências e continuidade...";
   createAnimeCover();
-  if(!window.MediaRecorder||!$("animaticCanvas").captureStream){
-    $("productionActivity").textContent="Este navegador não oferece suporte à gravação da prévia.";
-    $("productionProgressLabel").textContent="Renderização indisponível";
+  const brief=buildVideoBrief();
+  showVideoBrief(brief);
+  $("productionEstimate").textContent="Planejamento: "+brief.totalClips.toLocaleString("pt-BR")+" clipes de 5 segundos para "+formatDuration(brief.durationSeconds)+". O tempo real será informado pelo servidor.";
+  const cfg=window.DRIP_CONFIG||{};
+  if(!cfg.videoGenerationEndpoint||cfg.videoGenerationEndpoint.includes("SEU-BACKEND")){
+    $("productionProgressLabel").textContent="Motor ainda não conectado";
+    $("productionActivity").textContent="Seu pedido e suas referências estão organizados. Para gerar o vídeo de verdade, falta conectar o motor próprio hospedado no servidor.";
+    $("renderMessage").textContent="Não foi gerado um vídeo falso. Configure videoGenerationEndpoint no servidor para ativar a geração real.";
     return;
   }
-  if(!current||!current.plan){$("productionActivity").textContent="Não foi possível preparar o storyboard.";return}
-  cancelAnimationFrame(animFrame);
-  const canvas=$("animaticCanvas");
-  const stream=canvas.captureStream(30);
-  let recorder;
-  try{recorder=new MediaRecorder(stream,{mimeType:"video/webm"})}catch{recorder=new MediaRecorder(stream)}
-  const chunks=[];
-  const started=performance.now();
-  const totalMs=15000;
-  const update=()=>{
-    const elapsed=Math.min(performance.now()-started,totalMs);
-    const pct=Math.min(99,Math.floor(elapsed/totalMs*100));
+  if(generationPoll)clearTimeout(generationPoll);
+  const form=new FormData();
+  form.append("project",JSON.stringify(brief));
+  referenceFiles.forEach((file,i)=>form.append("references",file,"reference-"+(i+1)+"-"+file.name));
+  try{
+    $("productionProgressLabel").textContent="Enviando para o motor";
+    $("productionActivity").textContent="Enviando descrição e referências para o servidor...";
+    const response=await fetch(cfg.videoGenerationEndpoint,{method:"POST",body:form,credentials:"include"});
+    if(!response.ok)throw new Error("Servidor respondeu "+response.status);
+    const job=await response.json();
+    if(!job.jobId||!job.statusUrl)throw new Error("O servidor precisa retornar jobId e statusUrl.");
+    pollVideoJob(job.statusUrl);
+  }catch(error){
+    $("productionProgressLabel").textContent="Não foi possível iniciar";
+    $("productionActivity").textContent="Falha ao conectar ao motor: "+error.message;
+    $("renderMessage").textContent="Verifique o endpoint e a configuração do servidor. Nenhum vídeo foi inventado.";
+  }
+}
+function formatDuration(seconds){
+  const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
+  return h?h+"h "+m+"min":m?m+"min":s+"s";
+}
+async function pollVideoJob(statusUrl){
+  try{
+    const response=await fetch(statusUrl,{credentials:"include",cache:"no-store"});
+    if(!response.ok)throw new Error("Falha ao consultar o progresso.");
+    const job=await response.json();
+    const pct=Math.max(0,Math.min(100,Number(job.progress)||0));
     $("productionPercent").textContent=pct+"%";
     $("productionProgressBar").style.width=pct+"%";
-    $("productionProgressLabel").textContent="Renderizando prévia";
-    $("productionActivity").textContent=elapsed<4000?"Preparando a sequência de cenas...":elapsed<8500?"Montando os quadros do storyboard...":elapsed<12000?"Sincronizando a sequência visual...":"Finalizando o arquivo de vídeo...";
-    drawAnimatic(elapsed);
-    if(elapsed<totalMs)requestAnimationFrame(update);
-  };
-  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  recorder.onstop=()=>{
-    stream.getTracks().forEach(track=>track.stop());
-    const blob=new Blob(chunks,{type:"video/webm"});
-    if(finalVideoUrl)URL.revokeObjectURL(finalVideoUrl);
-    finalVideoUrl=URL.createObjectURL(blob);
-    $("finalAnimeVideo").src=finalVideoUrl;
-    $("productionPercent").textContent="100%";
-    $("productionProgressBar").style.width="100%";
-    $("productionProgressLabel").textContent="Prévia concluída";
-    $("productionActivity").textContent="A prévia do storyboard está pronta. Toque na logo para assistir.";
-    $("videoReadyNotice").classList.remove("hidden");
-    $("animeLogoButton").disabled=false;
-    $("renderMessage").textContent="Prévia WebM pronta. Não é um episódio completo gerado por IA.";
-  };
-  recorder.start(250);
-  requestAnimationFrame(update);
-  setTimeout(()=>{if(recorder.state!=="inactive")recorder.stop()},totalMs);
+    $("productionProgressLabel").textContent=job.statusLabel||"Produzindo seu anime";
+    $("productionActivity").textContent=job.activity||"O motor está processando os clipes...";
+    if(job.coverUrl)$("animeLogoArtwork").innerHTML='<img src="'+esc(job.coverUrl)+'" alt="Capa do anime gerada" />';
+    if(job.status==="completed"&&job.videoUrl){
+      finalVideoUrl=job.videoUrl;
+      $("finalAnimeVideo").src=finalVideoUrl;
+      $("videoReadyNotice").classList.remove("hidden");
+      $("animeLogoButton").disabled=false;
+      $("productionPercent").textContent="100%";
+      $("productionProgressBar").style.width="100%";
+      $("productionProgressLabel").textContent="Anime concluído";
+      $("productionActivity").textContent="Seu vídeo está pronto. Toque na logo para assistir.";
+      $("renderMessage").textContent="Vídeo entregue pelo motor de geração.";
+      return;
+    }
+    if(job.status==="failed")throw new Error(job.error||"A geração falhou.");
+    generationPoll=setTimeout(()=>pollVideoJob(statusUrl),2500);
+  }catch(error){
+    $("productionProgressLabel").textContent="Produção interrompida";
+    $("productionActivity").textContent=error.message;
+  }
 }
 $("animeLogoButton").addEventListener("click",()=>{
   if(!finalVideoUrl)return;
@@ -223,7 +259,7 @@ $("downloadFinalVideo").addEventListener("click",()=>{
   if(!finalVideoUrl)return;
   const a=document.createElement("a");
   a.href=finalVideoUrl;
-  a.download=(wizardAnswers.name||"anime").replace(/[^a-z0-9-_]/gi,"-")+"-previa.webm";
+  a.download=(wizardAnswers.name||"anime").replace(/[^a-z0-9-_]/gi,"-")+".mp4";
   document.body.appendChild(a);a.click();a.remove();
 });
 $("createProject").onclick=()=>{newProject();startGuidedCreation()};
