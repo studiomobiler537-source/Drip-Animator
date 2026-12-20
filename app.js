@@ -186,64 +186,15 @@ $("wizardNext").addEventListener("click",()=>{
 $("wizardBack").addEventListener("click",()=>{
   if(wizardIndex>0){saveWizardStep();wizardIndex--;renderWizard()}
 });
-function renderWizard(){
-  const step=wizardSteps[wizardIndex];
-  $("wizardCount").textContent="PERGUNTA "+(wizardIndex+1)+" DE "+wizardSteps.length;
-  $("wizardQuestion").textContent=step.question;
-  $("wizardProgress").style.width=((wizardIndex+1)/wizardSteps.length*100)+"%";
-  $("wizardBack").disabled=wizardIndex===0;
-  $("wizardNext").textContent=wizardIndex===wizardSteps.length-1?"Criar meu anime":"Próxima pergunta";
-  let field="";
-  if(step.type==="textarea") field='<textarea id="wizardField" rows="5" placeholder="'+step.placeholder+'">'+esc(wizardAnswers[step.key])+'</textarea>';
-  else if(step.type==="select"){
-    const opts=step.options.map(o=>{const val=Array.isArray(o)?o[0]:o;const label=Array.isArray(o)?o[1]:o;const selected=wizardAnswers[step.key]===val?" selected":"";return '<option value="'+esc(val)+'"'+selected+'>'+esc(label)+'</option>'}).join("");
-    field='<select id="wizardField">'+opts+'</select>';
-  }else field='<input id="wizardField" type="text" maxlength="48" placeholder="'+step.placeholder+'" value="'+esc(wizardAnswers[step.key])+'">';
-  if(step.references)field+='<div class="reference-upload"><label for="referenceImages">Imagens de referência (opcional)</label><input id="referenceImages" type="file" accept="image/png,image/jpeg,image/webp" multiple><small>Até 6 imagens PNG, JPEG ou WebP, com no máximo 8 MB cada.</small></div>';
-  $("wizardAnswer").innerHTML=field;
-  if(step.references){
-    $("referenceImages").addEventListener("change",e=>{
-      const selected=Array.from(e.target.files||[]);
-      if(selected.length>6||selected.some(file=>!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>8*1024*1024)){
-        e.target.value="";
-        $("referencePreview").textContent="Envie até 6 imagens válidas, de no máximo 8 MB cada.";
-        referenceFiles=[];
-        return;
-      }
-      referenceFiles=selected;
-      $("referencePreview").innerHTML=referenceFiles.map((file,i)=>'<div class="reference-thumb"><img alt="Referência '+(i+1)+'"><span>'+esc(file.name)+'</span></div>').join("");
-      const imgs=$("referencePreview").querySelectorAll("img");
-      referenceFiles.forEach((file,i)=>{const reader=new FileReader();reader.onload=()=>imgs[i].src=reader.result;reader.readAsDataURL(file)});
-    });
-  }else $("referencePreview").innerHTML="";
-  $("wizardHistory").innerHTML=wizardSteps.slice(0,wizardIndex).map(s=>'<div class="wizard-answer-row"><span>'+s.label+'</span><b>'+esc(wizardAnswers[s.key])+'</b></div>').join("");
-}
 function startGuidedCreation(){
   wizardIndex=0;
-  Object.assign(wizardAnswers,{name:"",idea:"",genre:"Aventura",format:"Episódio",duration:"60"});
+  Object.assign(wizardAnswers,{name:"",idea:"",genre:"Aventura",format:"Sequência multi-shot",duration:"10",resolution:"3840x2160",aspectRatio:"16:9",fps:"24",quality:"pro"});
   referenceFiles=[];
   $("referencePreview").innerHTML="";
+  finalVideoUrl="";
   renderWizard();
   $("animeProduction").classList.add("hidden");
 }
-$("wizardNext").addEventListener("click",()=>{
-  const step=wizardSteps[wizardIndex],field=$("wizardField");
-  const value=field.value.trim();
-  if((step.key==="name"||step.key==="idea")&&!value){field.focus();field.classList.add("field-error");return}
-  wizardAnswers[step.key]=value;
-  if(wizardIndex<wizardSteps.length-1){wizardIndex++;renderWizard();return}
-  $("animeName").value=wizardAnswers.name;
-  $("animeIdea").value=wizardAnswers.idea;
-  $("animeGenre").value=wizardAnswers.genre;
-  $("animeFormat").value=wizardAnswers.format;
-  $("videoDuration").value=wizardAnswers.duration;
-  $("studioTitle").textContent=wizardAnswers.name;
-  $("runAgents").click();
-  startProductionPreview();
-});
-$("wizardBack").addEventListener("click",()=>{
-  if(wizardIndex>0){wizardAnswers[wizardSteps[wizardIndex].key]=$("wizardField").value.trim();wizardIndex--;renderWizard()}
-});
 function createAnimeCover(){
   const title=esc(wizardAnswers.name||"Meu anime").slice(0,42);
   const description=esc((wizardAnswers.idea||"Uma nova história está começando.").slice(0,110));
