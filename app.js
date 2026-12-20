@@ -226,7 +226,7 @@ $("downloadFinalVideo").addEventListener("click",()=>{
   a.download=(wizardAnswers.name||"anime").replace(/[^a-z0-9-_]/gi,"-")+"-previa.webm";
   document.body.appendChild(a);a.click();a.remove();
 });
-$("createProject").addEventListener("click",startGuidedCreation);
+$("createProject").onclick=()=>{newProject();startGuidedCreation()};
 $("startQuick").addEventListener("click",()=>setTimeout(startGuidedCreation,0));
 renderWizard();
 
