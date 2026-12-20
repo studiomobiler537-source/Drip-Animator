@@ -56,3 +56,21 @@
 #finalAnimeVideo{display:block;width:100%;max-height:70vh;background:#111;border-radius:8px}
 .video-modal-card>.tiny{margin:10px 0 0;line-height:1.5}
 @media(max-width:620px){.creator-wizard{padding:14px}.wizard-actions .outline-button{padding:9px}.anime-production{padding:11px}.video-modal-card{padding:13px}}
+
+.reference-upload{margin-top:13px;padding:13px;border:1px dashed #aaa;border-radius:10px;background:#fafafa}
+.reference-upload label{display:block;font-size:12px;font-weight:750;margin-bottom:7px}
+.reference-upload input{width:100%;font-size:12px}
+.reference-upload small{display:block;color:#777;font-size:10px;line-height:1.5;margin-top:7px}
+.reference-preview{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.reference-thumb{width:76px;display:grid;gap:4px}
+.reference-thumb img{width:76px;height:76px;object-fit:cover;border-radius:8px;background:#eee;border:1px solid #ddd}
+.reference-thumb span{font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#666}
+.video-brief{margin-top:14px;padding:13px;border:1px solid #e5e5e5;border-radius:10px;background:#fafafa}
+.video-brief h4{margin:0 0 10px;font-size:13px}
+.brief-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.brief-grid>div{background:#fff;border:1px solid #eee;border-radius:8px;padding:9px}
+.brief-grid b{font-size:10px;display:block;margin-bottom:4px}
+.brief-grid p{font-size:11px;color:#666;margin:0;overflow-wrap:anywhere}
+.video-brief>.tiny{line-height:1.5;margin:10px 0 0}
+#animeLogoArtwork img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+@media(max-width:620px){.brief-grid{grid-template-columns:1fr}.reference-thumb,.reference-thumb img{width:66px}.reference-thumb img{height:66px}}
