@@ -1,0 +1,1 @@
+window.DRIP_CONFIG={googleClientId:"COLOQUE_SEU_CLIENT_ID.apps.googleusercontent.com",authEndpoint:"https://SEU-BACKEND.example.com/api/auth/google"};
