@@ -74,3 +74,15 @@
 .video-brief>.tiny{line-height:1.5;margin:10px 0 0}
 #animeLogoArtwork img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 @media(max-width:620px){.brief-grid{grid-template-columns:1fr}.reference-thumb,.reference-thumb img{width:66px}.reference-thumb img{height:66px}}
+
+/* Geração única e controles de qualidade */
+.quality-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.quality-fields label{display:grid;gap:6px;font-size:12px;font-weight:700;color:#333}
+.quality-fields select{width:100%;min-width:0;padding:11px 10px;border:1px solid #d8d8d8;border-radius:9px;background:#fff;color:#222}
+.quality-fields>.tiny{grid-column:1/-1;line-height:1.55;margin:3px 0 0}
+.hollow-spinner.stopped:after{animation:none;border-top-color:#aaa;border-right-color:#aaa;transform:rotate(45deg)}
+.anime-logo-button:disabled .logo-open-hint{opacity:.75}
+#generationMode{margin-top:14px;padding:14px}
+#generationMode h4{font-size:14px;margin:5px 0}
+#generationMode p{line-height:1.55}
+@media(max-width:620px){.quality-fields{grid-template-columns:1fr}.quality-fields>.tiny{grid-column:1}}
