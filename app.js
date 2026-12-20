@@ -101,14 +101,91 @@ const wizardSteps=[
   {key:"name",question:"Qual será o título do seu anime?",type:"text",placeholder:"Digite o título do anime",label:"Título"},
   {key:"idea",question:"Descreva exatamente o vídeo que você quer criar",type:"textarea",placeholder:"Descreva personagem, cenário, ações em ordem, câmera, estilo visual, iluminação e áudio...",label:"Descrição",references:true},
   {key:"genre",question:"Qual é o gênero principal?",type:"select",options:["Aventura","Fantasia","Ação","Comédia","Drama","Ficção científica"],label:"Gênero"},
-  {key:"format",question:"O que você quer criar?",type:"select",options:["Episódio","Filme","Curta","Série"],label:"Formato"},
-  {key:"duration",question:"Qual será a duração pretendida?",type:"select",options:[["60","Até 1 minuto"],["300","Até 5 minutos"],["720","Até 12 minutos"],["1440","Até 24 minutos"],["1800","Até 30 minutos"],["3600","Até 1 hora"]],label:"Duração"}
+  {key:"format",question:"O que você quer criar?",type:"select",options:["Cena","Curta","Sequência multi-shot"],label:"Formato"},
+  {key:"quality",question:"Defina a qualidade da geração",type:"quality",label:"Qualidade"}
 ];
 let wizardIndex=0;
-const wizardAnswers={name:"",idea:"",genre:"Aventura",format:"Episódio",duration:"60"};
+const wizardAnswers={name:"",idea:"",genre:"Aventura",format:"Sequência multi-shot",duration:"10",resolution:"3840x2160",aspectRatio:"16:9",fps:"24",quality:"pro"};
 let finalVideoUrl="";
 let referenceFiles=[];
 let generationPoll=null;
+function qualityFields(){
+  const options=(items,value)=>items.map(([v,l])=>'<option value="'+v+'"'+(value===v?' selected':'')+'>'+l+'</option>').join("");
+  const resolution=wizardAnswers.resolution;
+  const durations=resolution==="3840x2160"?[["6","6 segundos"],["8","8 segundos"],["10","10 segundos"]]:[["6","6 segundos"],["8","8 segundos"],["10","10 segundos"],["12","12 segundos"],["14","14 segundos"],["16","16 segundos"],["18","18 segundos"],["20","20 segundos"]];
+  return '<div class="quality-fields"><label>Resolução<select id="qualityResolution">'+options([["3840x2160","4K · 3840 × 2160"],["1920x1080","Full HD · 1920 × 1080"],["1280x720","HD · 1280 × 720"]],resolution)+'</select></label><label>Duração<select id="qualityDuration">'+options(durations,wizardAnswers.duration)+'</select></label><label>Proporção<select id="qualityRatio">'+options([["16:9","Paisagem · 16:9"],["9:16","Vertical · 9:16"],["1:1","Quadrado · 1:1"]],wizardAnswers.aspectRatio)+'</select></label><label>Quadros por segundo<select id="qualityFps">'+options([["24","24 FPS · Cinematográfico"],["25","25 FPS"],["48","48 FPS"],["50","50 FPS"]],wizardAnswers.fps)+'</select></label><label>Qualidade do modelo<select id="qualityModel">'+options([["fast","Rápido"],["pro","Maior fidelidade"]],wizardAnswers.quality)+'</select></label><p class="tiny">O LTX-2.5 documenta geração 4K em 6–10 segundos. Durações maiores dependem de resoluções menores. Uma solicitação pode incluir vários planos nativos, sem montar clipes separados no site.</p></div>';
+}
+function saveWizardStep(){
+  const step=wizardSteps[wizardIndex];
+  if(step.type==="quality"){
+    wizardAnswers.resolution=$("qualityResolution").value;
+    wizardAnswers.duration=$("qualityDuration").value;
+    wizardAnswers.aspectRatio=$("qualityRatio").value;
+    wizardAnswers.fps=$("qualityFps").value;
+    wizardAnswers.quality=$("qualityModel").value;
+    return;
+  }
+  const field=$("wizardField");
+  const value=field.value.trim();
+  if((step.key==="name"||step.key==="idea")&&!value){field.focus();field.classList.add("field-error");return false}
+  wizardAnswers[step.key]=value;
+  return true;
+}
+function renderWizard(){
+  const step=wizardSteps[wizardIndex];
+  $("wizardCount").textContent="ETAPA "+(wizardIndex+1)+" DE "+wizardSteps.length;
+  $("wizardQuestion").textContent=step.question;
+  $("wizardProgress").style.width=((wizardIndex+1)/wizardSteps.length*100)+"%";
+  $("wizardBack").disabled=wizardIndex===0;
+  $("wizardNext").textContent=wizardIndex===wizardSteps.length-1?"Enviar para geração":"Próxima etapa";
+  let field="";
+  if(step.type==="textarea")field='<textarea id="wizardField" rows="5" placeholder="'+step.placeholder+'">'+esc(wizardAnswers[step.key])+'</textarea>';
+  else if(step.type==="select"){
+    const opts=step.options.map(o=>'<option'+(wizardAnswers[step.key]===o?' selected':'')+'>'+esc(o)+'</option>').join("");
+    field='<select id="wizardField">'+opts+'</select>';
+  }else if(step.type==="quality")field=qualityFields();
+  else field='<input id="wizardField" type="text" maxlength="48" placeholder="'+step.placeholder+'" value="'+esc(wizardAnswers[step.key])+'">';
+  if(step.references)field+='<div class="reference-upload"><label for="referenceImages">Imagens de referência (opcional)</label><input id="referenceImages" type="file" accept="image/png,image/jpeg,image/webp" multiple><small>Até 6 imagens PNG, JPEG ou WebP, com no máximo 8 MB cada.</small></div>';
+  $("wizardAnswer").innerHTML=field;
+  if(step.type==="quality"){
+    $("qualityResolution").addEventListener("change",()=>{
+      wizardAnswers.resolution=$("qualityResolution").value;
+      const duration=$("qualityDuration");
+      const current=duration.value;
+      const allowed=wizardAnswers.resolution==="3840x2160"?["6","8","10"]:["6","8","10","12","14","16","18","20"];
+      duration.innerHTML=allowed.map(v=>'<option value="'+v+'">'+v+' segundos</option>').join("");
+      duration.value=allowed.includes(current)?current:allowed[allowed.length-1];
+    });
+  }
+  if(step.references){
+    $("referenceImages").addEventListener("change",e=>{
+      const selected=Array.from(e.target.files||[]);
+      if(selected.length>6||selected.some(file=>!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>8*1024*1024)){
+        e.target.value="";$("referencePreview").textContent="Envie até 6 imagens válidas, de no máximo 8 MB cada.";referenceFiles=[];return;
+      }
+      referenceFiles=selected;
+      $("referencePreview").innerHTML=referenceFiles.map((file,i)=>'<div class="reference-thumb"><img alt="Referência '+(i+1)+'"><span>'+esc(file.name)+'</span></div>').join("");
+      const imgs=$("referencePreview").querySelectorAll("img");
+      referenceFiles.forEach((file,i)=>{const reader=new FileReader();reader.onload=()=>imgs[i].src=reader.result;reader.readAsDataURL(file)});
+    });
+  }else $("referencePreview").innerHTML="";
+  $("wizardHistory").innerHTML=wizardSteps.slice(0,wizardIndex).map(s=>'<div class="wizard-answer-row"><span>'+s.label+'</span><b>'+esc(s.key==="quality"?wizardAnswers.resolution+" · "+wizardAnswers.duration+"s · "+wizardAnswers.aspectRatio: wizardAnswers[s.key])+'</b></div>').join("");
+}
+$("wizardNext").addEventListener("click",()=>{
+  if(saveWizardStep()===false)return;
+  if(wizardIndex<wizardSteps.length-1){wizardIndex++;renderWizard();return}
+  $("animeName").value=wizardAnswers.name;
+  $("animeIdea").value=wizardAnswers.idea;
+  $("animeGenre").value=wizardAnswers.genre;
+  $("animeFormat").value=wizardAnswers.format;
+  $("videoDuration").value=wizardAnswers.duration;
+  $("studioTitle").textContent=wizardAnswers.name;
+  $("runAgents").click();
+  startProductionPreview();
+});
+$("wizardBack").addEventListener("click",()=>{
+  if(wizardIndex>0){saveWizardStep();wizardIndex--;renderWizard()}
+});
 function renderWizard(){
   const step=wizardSteps[wizardIndex];
   $("wizardCount").textContent="PERGUNTA "+(wizardIndex+1)+" DE "+wizardSteps.length;
@@ -174,41 +251,45 @@ function createAnimeCover(){
   $("animeLogoArtwork").innerHTML='<svg viewBox="0 0 640 360" role="img" aria-label="Arte de apresentação de '+title+'"><defs><linearGradient id="coverGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#090909"/><stop offset="1" stop-color="#555"/></linearGradient><radialGradient id="coverGlow"><stop offset="0" stop-color="#999" stop-opacity=".65"/><stop offset="1" stop-color="#222" stop-opacity="0"/></radialGradient></defs><rect width="640" height="360" fill="url(#coverGradient)"/><circle cx="480" cy="115" r="190" fill="url(#coverGlow)"/><circle cx="480" cy="115" r="106" fill="none" stroke="#aaa" stroke-opacity=".45"/><circle cx="480" cy="115" r="130" fill="none" stroke="#ddd" stroke-opacity=".22" stroke-dasharray="3 10"/><path d="M0 285 Q160 210 320 280 T640 260 V360 H0Z" fill="#050505" opacity=".8"/><text x="48" y="70" fill="#bbb" font-size="13" letter-spacing="4">CAPA PROVISÓRIA · ARTE FINAL PELO MOTOR DE IA</text><text x="48" y="205" fill="#fff" font-size="46" font-weight="800">'+title+'</text><text x="50" y="242" fill="#ccc" font-size="15" letter-spacing="3">'+genre+'</text><text x="50" y="300" fill="#ddd" font-size="13">'+description+'</text></svg>';
 }
 function buildVideoBrief(){
-  const text=wizardAnswers.idea.trim();
-  const sentences=text.split(/[.!?\\n]+/).map(s=>s.trim()).filter(Boolean);
-  const duration=Number(wizardAnswers.duration||60),clips=Math.ceil(duration/5);
-  const cameraWords=["close-up","plano fechado","plano aberto","plano geral","por trás","de cima","câmera acompanha","travelling","zoom"];
-  const styleWords=["anime","2d","3d","cinematográfico","realista","cartoon","mangá"];
+  const description=wizardAnswers.idea.trim();
+  const sentences=description.split(/[.!?\\n]+/).map(s=>s.trim()).filter(Boolean);
   return {
-    title:wizardAnswers.name,description:text,genre:wizardAnswers.genre,format:wizardAnswers.format,durationSeconds:duration,
-    clipSeconds:5,totalClips:clips,sceneBeats:sentences,
-    cameraHints:cameraWords.filter(w=>text.toLowerCase().includes(w)),
-    styleHints:styleWords.filter(w=>text.toLowerCase().includes(w)),
-    continuity:{preserveCharacterIdentity:true,preserveClothing:true,preserveEnvironment:true,preserveColorPalette:true,chronologicalActions:true},
+    title:wizardAnswers.name,description,genre:wizardAnswers.genre,format:wizardAnswers.format,
+    durationSeconds:Number(wizardAnswers.duration),resolution:wizardAnswers.resolution,
+    aspectRatio:wizardAnswers.aspectRatio,fps:Number(wizardAnswers.fps),quality:wizardAnswers.quality,
+    engine:"self-hosted-ltx-2.5",generationMode:"single_request_native_multishot",
+    promptLanguage:"pt-BR",outputFormat:"mp4",sceneBeats:sentences,
+    continuity:{preserveCharacterIdentity:true,preserveClothing:true,preserveEnvironment:true,preserveColorPalette:true,chronologicalActions:true,consistentVoice:true},
+    agents:["Roteirista","Diretor","Personagens","Mundos","Diálogos","Storyboard","Animador","Câmera","Áudio","Editor"],
+    orchestration:{director:"multimodal_scene_interpreter",mode:"analyze_then_route",produceOneGenerationRequest:true,noClientSideClipStitching:true},
     references:referenceFiles.map(f=>({name:f.name,type:f.type,size:f.size}))
   };
 }
 function showVideoBrief(brief){
   $("videoBrief").classList.remove("hidden");
-  $("videoBrief").innerHTML='<h4>Interpretação do pedido</h4><div class="brief-grid"><div><b>História e ações</b><p>'+esc(brief.sceneBeats.join(" · ")||brief.description)+'</p></div><div><b>Câmera e estilo identificados</b><p>'+esc([...brief.cameraHints,...brief.styleHints].join(", ")||"Seguir as instruções da descrição")+'</p></div><div><b>Continuidade</b><p>Manter personagens, roupas, cenário, paleta visual e ordem das ações entre os clipes.</p></div><div><b>Referências</b><p>'+brief.references.length+' imagem(ns) anexada(s)'+(brief.references.length?": "+brief.references.map(r=>esc(r.name)).join(", "):" — nenhuma imagem enviada")+'</p></div></div><p class="tiny">Este é um resumo técnico preparado pelo aplicativo. A interpretação semântica avançada depende do modelo conectado ao motor de vídeo.</p>';
+  $("videoBrief").innerHTML='<h4>Plano preparado para o diretor de IA</h4><div class="brief-grid"><div><b>História e ações</b><p>'+esc(brief.sceneBeats.join(" · ")||brief.description)+'</p></div><div><b>Renderização</b><p>'+esc(brief.resolution+" · "+brief.fps+" FPS · "+brief.aspectRatio+" · "+brief.durationSeconds+"s")+'</p></div><div><b>Continuidade</b><p>Personagens, roupas, cenário, paleta visual, vozes e ordem das ações devem permanecer consistentes.</p></div><div><b>Referências</b><p>'+brief.references.length+' imagem(ns)'+(brief.references.length?": "+brief.references.map(r=>esc(r.name)).join(", "):" — nenhuma imagem enviada")+'</p></div></div><p class="tiny">O servidor deve interpretar o pedido com IA multimodal e encaminhar um único prompt enriquecido ao modelo de vídeo.</p>';
 }
 async function startProductionPreview(){
   $("animeProduction").classList.remove("hidden");
   $("videoReadyNotice").classList.add("hidden");
   $("animeLogoButton").disabled=true;
+  $("animeLogoButton").querySelector(".logo-open-hint").textContent="AGUARDANDO VÍDEO";
+  $("productionSpinner").classList.remove("stopped");
   $("productionPercent").textContent="0%";
   $("productionProgressBar").style.width="0%";
-  $("productionProgressLabel").textContent="Preparando solicitação";
-  $("productionActivity").textContent="Organizando descrição, referências e continuidade...";
+  $("productionProgressLabel").textContent="Preparando uma geração única";
+  $("productionActivity").textContent="Organizando o pedido e as referências...";
   createAnimeCover();
   const brief=buildVideoBrief();
   showVideoBrief(brief);
-  $("productionEstimate").textContent="Planejamento: "+brief.totalClips.toLocaleString("pt-BR")+" clipes de 5 segundos para "+formatDuration(brief.durationSeconds)+". O tempo real será informado pelo servidor.";
+  $("productionEstimate").textContent="Solicitação única: "+brief.durationSeconds+" segundos · "+brief.resolution+" · "+brief.fps+" FPS. O modelo pode criar vários planos dentro da mesma geração.";
   const cfg=window.DRIP_CONFIG||{};
   if(!cfg.videoGenerationEndpoint||cfg.videoGenerationEndpoint.includes("SEU-BACKEND")){
-    $("productionProgressLabel").textContent="Motor ainda não conectado";
-    $("productionActivity").textContent="Seu pedido e suas referências estão organizados. Para gerar o vídeo de verdade, falta conectar o motor próprio hospedado no servidor.";
-    $("renderMessage").textContent="Não foi gerado um vídeo falso. Configure videoGenerationEndpoint no servidor para ativar a geração real.";
+    $("productionSpinner").classList.add("stopped");
+    $("productionProgressLabel").textContent="Servidor de IA não conectado";
+    $("productionActivity").textContent="O aplicativo não travou: ele parou aqui porque ainda não há um servidor GPU conectado. Nenhum vídeo será simulado.";
+    $("renderMessage").textContent="Falta hospedar o diretor multimodal e o modelo LTX-2.5 no servidor e configurar videoGenerationEndpoint.";
+    $("animeLogoButton").querySelector(".logo-open-hint").textContent="VÍDEO INDISPONÍVEL";
     return;
   }
   if(generationPoll)clearTimeout(generationPoll);
@@ -216,17 +297,18 @@ async function startProductionPreview(){
   form.append("project",JSON.stringify(brief));
   referenceFiles.forEach((file,i)=>form.append("references",file,"reference-"+(i+1)+"-"+file.name));
   try{
-    $("productionProgressLabel").textContent="Enviando para o motor";
-    $("productionActivity").textContent="Enviando descrição e referências para o servidor...";
+    $("productionProgressLabel").textContent="Enviando ao diretor de IA";
+    $("productionActivity").textContent="A IA multimodal vai interpretar o pedido e preparar a instrução para o gerador de vídeo...";
     const response=await fetch(cfg.videoGenerationEndpoint,{method:"POST",body:form,credentials:"include"});
     if(!response.ok)throw new Error("Servidor respondeu "+response.status);
     const job=await response.json();
     if(!job.jobId||!job.statusUrl)throw new Error("O servidor precisa retornar jobId e statusUrl.");
     pollVideoJob(job.statusUrl);
   }catch(error){
+    $("productionSpinner").classList.add("stopped");
     $("productionProgressLabel").textContent="Não foi possível iniciar";
     $("productionActivity").textContent="Falha ao conectar ao motor: "+error.message;
-    $("renderMessage").textContent="Verifique o endpoint e a configuração do servidor. Nenhum vídeo foi inventado.";
+    $("renderMessage").textContent="Verifique o servidor GPU. Nenhum vídeo falso foi criado.";
   }
 }
 function formatDuration(seconds){
@@ -241,7 +323,7 @@ async function pollVideoJob(statusUrl){
     const pct=Math.max(0,Math.min(100,Number(job.progress)||0));
     $("productionPercent").textContent=pct+"%";
     $("productionProgressBar").style.width=pct+"%";
-    $("productionProgressLabel").textContent=job.statusLabel||"Produzindo seu anime";
+    $("productionSpinner").classList.remove("stopped");\n    $("productionProgressLabel").textContent=job.statusLabel||"Produzindo seu anime";
     $("productionActivity").textContent=job.activity||"O motor está processando os clipes...";
     if(job.coverUrl)$("animeLogoArtwork").innerHTML='<img src="'+esc(job.coverUrl)+'" alt="Capa do anime gerada" />';
     if(job.status==="completed"&&job.videoUrl){
@@ -251,7 +333,7 @@ async function pollVideoJob(statusUrl){
       $("animeLogoButton").disabled=false;
       $("productionPercent").textContent="100%";
       $("productionProgressBar").style.width="100%";
-      $("productionProgressLabel").textContent="Anime concluído";
+      $("productionSpinner").classList.add("stopped");\n      $("productionProgressLabel").textContent="Anime concluído";
       $("productionActivity").textContent="Seu vídeo está pronto. Toque na logo para assistir.";
       $("renderMessage").textContent="Vídeo entregue pelo motor de geração.";
       return;
@@ -259,7 +341,7 @@ async function pollVideoJob(statusUrl){
     if(job.status==="failed")throw new Error(job.error||"A geração falhou.");
     generationPoll=setTimeout(()=>pollVideoJob(statusUrl),2500);
   }catch(error){
-    $("productionProgressLabel").textContent="Produção interrompida";
+    $("productionSpinner").classList.add("stopped");\n    $("productionProgressLabel").textContent="Produção interrompida";
     $("productionActivity").textContent=error.message;
   }
 }
