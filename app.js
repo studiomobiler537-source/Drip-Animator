@@ -53,3 +53,6 @@ $("fps").onchange=()=>{storeFrame();if(playing){stop();$("play").click()}};
 $("help").onclick=()=>$("guide").showModal();$("close").onclick=()=>$("guide").close();
 $("username").value=store.username||"";if(store.username){show("home");renderHome()}else show("welcome");
 })();
+// Tela inicial de carregamento do estúdio
+window.addEventListener("load",()=>{const splash=document.getElementById("loadingScreen");if(splash)setTimeout(()=>splash.classList.add("done"),900)});
+setTimeout(()=>{const splash=document.getElementById("loadingScreen");if(splash)splash.classList.add("done")},2500);
