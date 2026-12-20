@@ -18,20 +18,62 @@ function load(){try{return JSON.parse(localStorage.getItem("drip-anime-projects-
 function save(){localStorage.setItem("drip-anime-projects-v1",JSON.stringify(projects))}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function show(page){["home","agents","studio"].forEach(p=>$ (p+"Page").classList.toggle("hidden",p!==page));document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("pageTitle").textContent=page==="home"?"Seu universo começa aqui":page==="agents"?"Equipe de agentes":"Estúdio de produção"}
-function renderAgents(){const markup=agents.map((a,i)=>'<article class="agent-card"><div class="agent-icon">'+a[0]+'</div><div><h4>'+(i+1)+'. '+a[1]+'</h4><p>'+a[2]+'</p></div></article>').join("");$("agentGrid").innerHTML=markup;$("agentPreview").innerHTML=agents.slice(0,5).map((a,i)=>'<div class="agent-chip">'+agentIcon(i)+'<b>'+a[1]+'</b></div>').join("")}
+function renderAgents(){const markup=agents.map((a,i)=>'<article class="agent-card"><div class="agent-icon">'+agentIcon(i)+'</div><div><h4>'+(i+1)+'. '+a[1]+'</h4><p>'+a[2]+'</p></div></article>').join("");$("agentGrid").innerHTML=markup;$("agentPreview").innerHTML=agents.slice(0,5).map((a,i)=>'<div class="agent-chip">'+agentIcon(i)+'<b>'+a[1]+'</b></div>').join("")}
 function renderProjects(){$("projectCount").textContent=projects.length+" projeto(s)";$("projectList").innerHTML=projects.length?projects.map((p,i)=>'<article class="project-card" data-index="'+i+'"><div class="project-thumb">▶</div><h4>'+esc(p.name)+'</h4><p>'+esc(p.genre||"Anime")+" · "+new Date(p.updated||Date.now()).toLocaleDateString("pt-BR")+'</p></article>').join(""):'<div class="empty-state"><span>▧</span><b>Nenhum projeto ainda</b><p>Crie seu primeiro anime para começar.</p></div>';document.querySelectorAll(".project-card").forEach(el=>el.onclick=()=>openProject(+el.dataset.index))}
 function openProject(i){current=projects[i];$("animeName").value=current.name;$("animeIdea").value=current.idea;$("animeGenre").value=current.genre||"Aventura";$("animeFormat").value=current.format||"Episódio";$("studioTitle").textContent=current.name;show("studio");if(current.plan)renderPlan(current.plan)}
 function newProject(name="",idea=""){current={name,idea,genre:"Aventura",format:"Episódio",updated:Date.now()};$("animeName").value=name;$("animeIdea").value=idea;$("animeGenre").value="Aventura";$("animeFormat").value="Episódio";$("studioTitle").textContent=name||"Novo projeto";$("productionOutput").innerHTML="";$("pipeline").innerHTML='<div class="pipeline-empty">Preencha a ideia do seu anime e inicie o fluxo para ver as etapas aqui.</div>';show("studio")}
 function buildPlan(name,idea,genre,format){const clean=idea.trim();const premise=clean.split(/[.!?\n]/).filter(Boolean)[0]||"Uma jornada começa quando o protagonista encontra um desafio inesperado.";const sentences=clean.split(/[.!?\n]/).map(s=>s.trim()).filter(Boolean);const protagonist=sentences.find(s=>/protagon|herói|hero|garoto|garota|jovem|menino|menina/i.test(s))||"Protagonista a definir com base na ideia do criador.";const goal=sentences.find(s=>/quer|precisa|busca|objetivo|missão|deve/i.test(s))||"Objetivo principal a desenvolver durante a escrita.";const scenes=[["Abertura","Apresente o mundo e mostre uma imagem que desperte curiosidade."],["Incidente","Algo muda a rotina do protagonista e apresenta o conflito."],["Decisão","O protagonista escolhe agir e define seu primeiro objetivo."],["Obstáculo","Surge uma dificuldade que revela personalidade e riscos."],["Gancho final","Feche com uma descoberta ou pergunta que convide ao próximo episódio."]];return {premise,protagonist,goal,scenes,genre,format,name}}
 function renderPlan(p){$("pipeline").innerHTML=agents.map((a,i)=>'<div class="pipeline-step"><b>'+(i+1)+'. '+a[1]+'</b><span>Plano organizado</span></div>').join("");$("productionOutput").innerHTML='<div class="output-block"><h4>Roteirista · Premissa</h4><p>'+esc(p.premise)+'</p></div><div class="output-block"><h4>Personagens · Protagonista</h4><p>'+esc(p.protagonist)+'</p></div><div class="output-block"><h4>Diretor · Objetivo central</h4><p>'+esc(p.goal)+'</p></div><div class="output-block"><h4>Storyboard · Estrutura inicial de cenas</h4><p>'+p.scenes.map((s,i)=>(i+1)+'. '+s[0]+': '+s[1]).join("\n")+'</p></div><div class="notice"><b>Plano inicial criado</b><p>Este resultado é uma estrutura automática baseada no texto fornecido, não uma geração feita por um modelo de IA. Você pode editar a ideia e executar novamente.</p></div>'}
 function showSignedIn(user){$("profileName").textContent=user.name||"Conta Google";$("auth").classList.add("hidden");$("app").classList.remove("hidden");renderProjects()}
-function showGoogleFallback(message){$("googleButton").innerHTML='<button type="button" class="google-login-fallback" id="googleLoginFallback"><span class="google-g-mark" aria-hidden="true">G</span><span>Entrar com Google</span></button>';$("googleLoginFallback").onclick=()=>{$("authMessage").textContent=message};}
+function showGoogleFallback(message){
+  const slot=$("googleButton");
+  if(!slot)return;
+  slot.innerHTML='<button type="button" class="google-login-fallback" id="googleLoginFallback"><span class="google-g-mark" aria-hidden="true">G</span><span>Entrar com Google</span></button>';
+  $("googleLoginFallback").onclick=()=>{
+    $("authMessage").textContent=message;
+    const cfg=window.DRIP_CONFIG||{};
+    if(cfg.googleClientId&&!cfg.googleClientId.includes("COLOQUE_")&&window.google?.accounts?.id){
+      window.google.accounts.id.prompt();
+    }
+  };
+}
 async function restoreSession(cfg){if(!cfg.sessionEndpoint||cfg.sessionEndpoint.includes("SEU-BACKEND"))return false;try{const response=await fetch(cfg.sessionEndpoint,{method:"GET",credentials:"include",cache:"no-store",headers:{"Accept":"application/json"}});if(!response.ok)return false;const data=await response.json();if(!data.user)return false;showSignedIn(data.user);return true}catch{return false}}
-function initGoogle(){const cfg=window.DRIP_CONFIG||{};const configured=cfg.googleClientId&&!cfg.googleClientId.includes("COLOQUE_")&&cfg.authEndpoint&&!cfg.authEndpoint.includes("SEU-BACKEND");if(!configured){showGoogleFallback("O botão está visível, mas o login real ainda depende do Client ID OAuth e do backend seguro. Não é possível entrar até essa configuração ser concluída.");$("authMessage").textContent="O botão de entrada está pronto. Para autenticar com segurança, falta configurar o Client ID público do Google e o backend HTTPS.";return}
-const start=async()=>{const restored=await restoreSession(cfg);if(restored)return;if(!window.google||!google.accounts||!google.accounts.id){$("authMessage").textContent="Carregando o serviço oficial de login do Google…";setTimeout(start,250);return}
-google.accounts.id.initialize({client_id:cfg.googleClientId,callback:async response=>{try{const result=await fetch(cfg.authEndpoint,{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({credential:response.credential})});if(!result.ok)throw new Error("auth");const data=await result.json();if(!data.user)throw new Error("session");showSignedIn(data.user)}catch{$("authMessage").textContent="Não foi possível validar sua sessão. Tente novamente."}}});
-google.accounts.id.renderButton($("googleButton"),{theme:"outline",size:"large",shape:"pill",text:"continue_with",width:280});
-};start()}
+function initGoogle(){
+  const cfg=window.DRIP_CONFIG||{};
+  const configured=!!(cfg.googleClientId&&!cfg.googleClientId.includes("COLOQUE_")&&cfg.authEndpoint&&!cfg.authEndpoint.includes("SEU-BACKEND")&&cfg.sessionEndpoint&&!cfg.sessionEndpoint.includes("SEU-BACKEND"));
+  const setupMessage="O login real precisa de um Client ID OAuth válido e de um backend HTTPS. O botão não pode autenticar enquanto esses dados não forem configurados.";
+  if(!configured){
+    showGoogleFallback(setupMessage);
+    $("authMessage").textContent="Login seguro ainda não configurado: falta o Client ID público do Google e o servidor de autenticação.";
+    return;
+  }
+  const start=async()=>{
+    if(await restoreSession(cfg))return;
+    let attempts=0;
+    const waitForGoogle=()=>{
+      if(window.google?.accounts?.id){
+        google.accounts.id.initialize({client_id:cfg.googleClientId,callback:async response=>{
+          try{
+            const result=await fetch(cfg.authEndpoint,{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({credential:response.credential})});
+            if(!result.ok)throw new Error("auth");
+            const data=await result.json();
+            if(!data.user)throw new Error("session");
+            showSignedIn(data.user);
+          }catch(error){console.error(error);$("authMessage").textContent="O servidor não conseguiu validar a sessão. Tente novamente."}
+        }});
+        $("googleButton").innerHTML="";
+        google.accounts.id.renderButton($("googleButton"),{theme:"outline",size:"large",shape:"pill",text:"continue_with",width:280});
+        return;
+      }
+      attempts++;
+      if(attempts<40){setTimeout(waitForGoogle,250);return}
+      showGoogleFallback("O serviço do Google não carregou. Verifique a conexão e tente novamente.");
+      $("authMessage").textContent="Não foi possível carregar o botão oficial do Google. Recarregue a página e tente novamente.";
+    };
+    waitForGoogle();
+  };
+  start();
+}
 
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>show(b.dataset.page));document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.go));
 $("createProject").onclick=()=>$("modal").classList.remove("hidden");$("closeModal").onclick=()=>$("modal").classList.add("hidden");
