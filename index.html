@@ -63,31 +63,31 @@
       <div class="production-cover-wrap">
         <button id="animeLogoButton" class="anime-logo-button" type="button" aria-label="Abrir vídeo do anime">
           <div id="animeLogoArtwork" class="anime-logo-artwork"></div>
-          <span class="logo-open-hint">ABRIR VÍDEO</span>
+          <span class="logo-open-hint">VÍDEO FINAL</span>
         </button>
       </div>
       <div class="production-progress-area">
-        <div class="hollow-spinner" aria-hidden="true"><span></span></div>
+        <div id="productionSpinner" class="hollow-spinner" aria-hidden="true"><span></span></div>
         <div class="progress-copy"><strong id="productionPercent">0%</strong><span id="productionProgressLabel">Preparando a produção</span></div>
       </div>
       <div class="production-progress-track"><span id="productionProgressBar"></span></div>
       <p id="productionActivity" class="production-activity">Aguardando suas respostas.</p>
       <p id="productionEstimate" class="production-estimate"></p><div id="videoBrief" class="video-brief hidden"></div>
-      <div id="videoReadyNotice" class="video-ready-notice hidden">Prévia do storyboard pronta. Toque na logo para assistir.</div>
+      <div id="videoReadyNotice" class="video-ready-notice hidden">Vídeo final pronto. Toque na capa para assistir.</div>
     </section>
     <div id="videoModal" class="video-modal hidden">
       <div class="video-modal-card">
         <button id="closeVideoModal" class="video-modal-close" type="button" aria-label="Fechar">×</button>
         <button id="downloadFinalVideo" class="primary-button video-download" type="button">Baixar vídeo</button>
         <video id="finalAnimeVideo" controls playsinline></video>
-        <p class="tiny">Vídeo gerado pelo motor de vídeo conectado ao projeto.</p>
+        <p class="tiny">Vídeo final entregue pelo motor generativo.</p>
       </div>
     </div>
-    <div id="productionOutput" class="production-output"></div><div class="render-controls"><button id="renderAnimatic" class="outline-button" disabled>Gerar prévia animada</button><button id="downloadVideo" class="outline-button" disabled>Exportar prévia</button></div><section id="clipPlan" class="clip-plan panel" aria-live="polite"><span class="eyebrow">ESTEIRA DE VÍDEO</span><p class="tiny">Execute o fluxo dos agentes para calcular a sequência de clipes de 5 segundos.</p></section><canvas id="animaticCanvas" width="960" height="540"></canvas><p id="renderMessage" class="tiny">O motor de vídeo precisa ser configurado no servidor para gerar o anime solicitado.</p></div>
+    <div id="productionOutput" class="production-output"></div><div class="render-controls"><button id="renderAnimatic" class="outline-button" disabled>Gerar prévia animada</button><button id="downloadVideo" class="outline-button" disabled>Exportar prévia</button></div><section id="generationMode" class="clip-plan panel"><span class="eyebrow">MODO DE GERAÇÃO</span><h4>Uma única solicitação de vídeo</h4><p class="tiny">O motor recebe o pedido completo e pode criar uma sequência multi-shot nativa em uma única geração, sem montar uma linha de clipes no aplicativo.</p></section><canvas id="animaticCanvas" width="960" height="540"></canvas><p id="renderMessage" class="tiny">O motor de vídeo precisa ser configurado no servidor para gerar o anime solicitado.</p></div>
   </div>
 </section>
 <footer>DripnAnimator <span>•</span> Criação livre em 2D <span>•</span> FPS máximo planejado: 30</footer>
 </main></div>
 <div id="modal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="close">×</button><span class="eyebrow">NOVO PROJETO</span><h3>Vamos criar seu anime?</h3><p class="muted">Dê um nome ao projeto e conte a ideia inicial.</p><label>Nome<input id="quickName" maxlength="48" placeholder="Nome do anime"></label><label>Ideia<textarea id="quickIdea" rows="3" placeholder="Qual é a história?"></textarea></label><button id="startQuick" class="primary-button">Criar projeto</button></div></div>
-<script src="app.js"></script><script src="clip-pipeline.js"></script>
+<script src="app.js"></script>
 </body></html>
