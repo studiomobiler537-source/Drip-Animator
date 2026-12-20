@@ -203,7 +203,7 @@ function createAnimeCover(){
 }
 function buildVideoBrief(){
   const description=wizardAnswers.idea.trim();
-  const sentences=description.split(/[.!?\\n]+/).map(s=>s.trim()).filter(Boolean);
+  const sentences=description.split(/[.!?\n]+/).map(s=>s.trim()).filter(Boolean);
   return {
     title:wizardAnswers.name,description,genre:wizardAnswers.genre,format:wizardAnswers.format,
     durationSeconds:Number(wizardAnswers.duration),resolution:wizardAnswers.resolution,
@@ -212,7 +212,7 @@ function buildVideoBrief(){
     promptLanguage:"pt-BR",outputFormat:"mp4",sceneBeats:sentences,
     continuity:{preserveCharacterIdentity:true,preserveClothing:true,preserveEnvironment:true,preserveColorPalette:true,chronologicalActions:true,consistentVoice:true},
     agents:["Roteirista","Diretor","Personagens","Mundos","Diálogos","Storyboard","Animador","Câmera","Áudio","Editor"],
-    orchestration:{director:"multimodal_scene_interpreter",mode:"analyze_then_route",produceOneGenerationRequest:true,noClientSideClipStitching:true},
+    orchestration:{director:"multimodal_scene_interpreter",requiresServerModel:true,mode:"analyze_then_route",produceOneGenerationRequest:true,noClientSideClipStitching:true,promptEnhancement:{enabled:true,engine:"ltx-2.5-gemma4-e2b",preserveUserIntent:true}},
     references:referenceFiles.map(f=>({name:f.name,type:f.type,size:f.size}))
   };
 }
@@ -276,7 +276,7 @@ async function pollVideoJob(statusUrl){
     $("productionProgressBar").style.width=pct+"%";
     $("productionSpinner").classList.remove("stopped");
     $("productionProgressLabel").textContent=job.statusLabel||"Produzindo seu anime";
-    $("productionActivity").textContent=job.activity||"O motor está processando os clipes...";
+    $("productionActivity").textContent=job.activity||"O motor está gerando o vídeo em uma única solicitação...";
     if(job.coverUrl)$("animeLogoArtwork").innerHTML='<img src="'+esc(job.coverUrl)+'" alt="Capa do anime gerada" />';
     if(job.status==="completed"&&job.videoUrl){
       finalVideoUrl=job.videoUrl;
