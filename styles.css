@@ -8,3 +8,5 @@
 .google-login-fallback{width:min(100%,280px);min-height:44px;padding:10px 16px;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;border:1px solid #dadce0;border-radius:6px;color:#3c4043;font:500 14px Arial,sans-serif;box-shadow:0 1px 2px #00000012}.google-login-fallback:active{background:#f7f8f8}.google-g-mark{font-weight:800;font-size:19px;color:#4285f4}
 
 .google-login-fallback{width:min(100%,280px);min-height:44px;padding:10px 16px;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;border:1px solid #dadce0;border-radius:6px;color:#3c4043;font:500 14px Arial,sans-serif;box-shadow:0 1px 2px #00000012}.google-login-fallback:active{background:#f7f8f8}.google-g-mark{font-weight:800;font-size:19px;color:#4285f4}
+
+.experiment-button{display:block;width:min(100%,280px);min-height:48px;margin:20px auto 8px;padding:13px 22px;border-radius:10px;background:#111;color:#fff;font-weight:800;font-size:15px;letter-spacing:.2px;transition:background .15s,transform .15s}.experiment-button:hover{background:#333;transform:translateY(-1px)}.experiment-button:active{transform:translateY(0)}
