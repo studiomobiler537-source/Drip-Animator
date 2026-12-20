@@ -12,7 +12,8 @@ const agents=[
 ["","Áudio","Lista necessidades de trilha, efeitos e ambiente sonoro."],
 ["","Editor","Organiza cenas, ritmo, sequência e montagem do episódio."]
 ];
-let projects=load(),current=null;\nconst agentIcon=i=>`<svg viewBox="0 0 24 24" aria-hidden="true">${["<path d='M4 5h16v14H4zM7 9h10M7 13h7'/>","<circle cx='12' cy='12' r='8'/><path d='M12 4v16M4 12h16'/>","<circle cx='12' cy='8' r='3'/><path d='M5 20c0-4 2-6 7-6s7 2 7 6'/>","<path d='m3 18 6-12 5 8 3-5 4 9z'/>","<path d='M4 5h16v12H9l-5 3zM8 9h8'/>","<rect x='4' y='4' width='16' height='16'/><path d='M4 10h16M10 10v10'/>","<path d='M4 18 9 6l4 12 3-8 4 8'/>","<circle cx='12' cy='12' r='8'/><circle cx='12' cy='12' r='3'/>","<path d='M4 14V9a2 2 0 0 1 4 0v5M8 12h8M16 9a2 2 0 0 1 4 0v5'/>","<rect x='3' y='5' width='18' height='14'/><path d='m10 9 5 3-5 3z'/>"][i]}</svg>`;
+let projects=load(),current=null;
+const agentIcon=i=>`<svg viewBox="0 0 24 24" aria-hidden="true">${["<path d='M4 5h16v14H4zM7 9h10M7 13h7'/>","<circle cx='12' cy='12' r='8'/><path d='M12 4v16M4 12h16'/>","<circle cx='12' cy='8' r='3'/><path d='M5 20c0-4 2-6 7-6s7 2 7 6'/>","<path d='m3 18 6-12 5 8 3-5 4 9z'/>","<path d='M4 5h16v12H9l-5 3zM8 9h8'/>","<rect x='4' y='4' width='16' height='16'/><path d='M4 10h16M10 10v10'/>","<path d='M4 18 9 6l4 12 3-8 4 8'/>","<circle cx='12' cy='12' r='8'/><circle cx='12' cy='12' r='3'/>","<path d='M4 14V9a2 2 0 0 1 4 0v5M8 12h8M16 9a2 2 0 0 1 4 0v5'/>","<rect x='3' y='5' width='18' height='14'/><path d='m10 9 5 3-5 3z'/>"][i]}</svg>`;
 function load(){try{return JSON.parse(localStorage.getItem("drip-anime-projects-v1"))||[]}catch{return[]}}
 function save(){localStorage.setItem("drip-anime-projects-v1",JSON.stringify(projects))}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
